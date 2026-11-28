@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { Check } from "lucide-react-native";
 import { colors } from "@miaucha/shared";
-import { PrimaryButton } from "@/components";
+import { PrimaryButton, PressableBox } from "@/components";
 import { cn } from "@/lib/cn";
 
 export type Consent = { privacyPolicy: boolean; approximateLocation: boolean };
@@ -24,14 +24,14 @@ export function ConsentForm({ onAccept, onOpenPolicy }: Props) {
         onToggle={() => toggle("privacyPolicy")}
         label="Li e aceito a política de privacidade"
       />
-      <Pressable
+      <PressableBox
         accessibilityRole="link"
         accessibilityLabel="Ler a política de privacidade"
         onPress={onOpenPolicy}
         style={({ pressed }) => ({ minHeight: 44, justifyContent: "center", marginTop: -12, opacity: pressed ? 0.6 : 1 })}
       >
         <Text className="ml-9 font-ui-bold text-sm text-brand-deep">Ler a política de privacidade</Text>
-      </Pressable>
+      </PressableBox>
       <CheckRow
         checked={consent.approximateLocation}
         onToggle={() => toggle("approximateLocation")}
@@ -51,7 +51,7 @@ export function ConsentForm({ onAccept, onOpenPolicy }: Props) {
 
 function CheckRow({ checked, onToggle, label }: { checked: boolean; onToggle: () => void; label: string }) {
   return (
-    <Pressable
+    <PressableBox
       accessibilityRole="checkbox"
       accessibilityLabel={label}
       accessibilityState={{ checked }}
@@ -67,6 +67,6 @@ function CheckRow({ checked, onToggle, label }: { checked: boolean; onToggle: ()
         {checked ? <Check size={15} strokeWidth={3} color={colors.white} /> : null}
       </View>
       <Text className="flex-1 font-ui-semibold text-sm leading-5 text-foreground">{label}</Text>
-    </Pressable>
+    </PressableBox>
   );
 }

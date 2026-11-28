@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Platform, Pressable, Text, View, useWindowDimensions } from "react-native";
+import { PressableBox } from "@/components";
 import { CloudOff, LocateFixed, MapPinOff, SlidersHorizontal, X } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { OCCURRENCE_TYPES, colors, elevation, occurrenceStyle, type LatLng } from "@miaucha/shared";
@@ -193,14 +194,14 @@ export function MapScreen({ getLocation, client, cache, onOpen, onDirections, on
         {data.error ? (
           <View className="flex-row items-center gap-2 rounded-2xl bg-white px-4 py-3" style={FLOATING}>
             <Text className="flex-1 font-ui-semibold text-sm text-lost">{data.error}</Text>
-            <Pressable
+            <PressableBox
               accessibilityRole="button"
               accessibilityLabel="Tentar de novo"
               onPress={() => void loader.refresh()}
               style={({ pressed }) => ({ minHeight: 44, justifyContent: "center", paddingHorizontal: 8, opacity: pressed ? 0.6 : 1 })}
             >
               <Text className="font-ui-bold text-sm text-brand-deep">Tentar de novo</Text>
-            </Pressable>
+            </PressableBox>
           </View>
         ) : null}
 
@@ -289,7 +290,7 @@ function LocationNotice({
       <View className="flex-row items-start gap-2">
         <MapPinOff size={18} color={colors.brand} />
         <Text className="flex-1 font-sans text-sm leading-5 text-foreground">{message}</Text>
-        <Pressable
+        <PressableBox
           accessibilityRole="button"
           accessibilityLabel="Fechar aviso"
           onPress={onDismiss}
@@ -297,10 +298,10 @@ function LocationNotice({
           style={({ pressed }) => ({ width: 28, height: 28, alignItems: "center", justifyContent: "center", borderRadius: 14, backgroundColor: pressed ? colors.muted : "transparent" })}
         >
           <X size={16} color={colors.mutedForeground} />
-        </Pressable>
+        </PressableBox>
       </View>
       {Platform.OS === "web" && result.status === "denied" ? <Text className="font-sans text-xs text-muted-foreground">{WEB_LOCATION_HELP}</Text> : null}
-      <Pressable
+      <PressableBox
         accessibilityRole="button"
         accessibilityLabel={blocked ? "Abrir configurações" : result.status === "denied" ? "Permitir localização" : "Tentar de novo"}
         onPress={blocked ? onOpenSettings : onAllow}
@@ -309,7 +310,7 @@ function LocationNotice({
         <Text className="font-ui-bold text-sm text-white">
           {blocked ? "Abrir configurações" : result.status === "denied" ? "Permitir localização" : "Tentar de novo"}
         </Text>
-      </Pressable>
+      </PressableBox>
     </View>
   );
 }

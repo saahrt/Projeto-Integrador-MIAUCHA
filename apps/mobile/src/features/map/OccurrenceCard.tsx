@@ -1,8 +1,8 @@
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { Image } from "expo-image";
 import { Clock, MapPin, Navigation, X } from "lucide-react-native";
 import { colors, elevation, speciesLabel, formatTimeAgo, type LatLng, type PublicOccurrence } from "@miaucha/shared";
-import { MISSING_REGION, SpeciesIcon, StatusBadge } from "@/components";
+import { MISSING_REGION, SpeciesIcon, StatusBadge, PressableBox } from "@/components";
 import { occurrenceTitle } from "@/features/occurrences/OccurrenceDetails";
 
 type Props = {
@@ -52,15 +52,15 @@ export function OccurrenceCard({ occurrence: o, onOpen, onDirections, onClose, n
         </View>
 
         <View className="mt-2 flex-row gap-2">
-          <Pressable
+          <PressableBox
             accessibilityRole="button"
             accessibilityLabel="Ver detalhes"
             onPress={() => onOpen(o.id)}
             style={({ pressed }) => ({ flex: 1, minHeight: 44, alignItems: "center", justifyContent: "center", borderRadius: 14, backgroundColor: pressed ? colors.inkDeep : colors.foreground })}
           >
             <Text className="font-ui-extrabold text-sm text-white">Ver detalhes</Text>
-          </Pressable>
-          <Pressable
+          </PressableBox>
+          <PressableBox
             accessibilityRole="button"
             accessibilityLabel="Como chegar"
             onPress={() => onDirections(o.publicLocation)}
@@ -78,11 +78,11 @@ export function OccurrenceCard({ occurrence: o, onOpen, onDirections, onClose, n
           >
             <Navigation size={14} color={colors.foreground} />
             <Text className="font-ui-bold text-sm text-foreground">Como chegar</Text>
-          </Pressable>
+          </PressableBox>
         </View>
       </View>
 
-      <Pressable
+      <PressableBox
         accessibilityRole="button"
         accessibilityLabel="Fechar"
         onPress={onClose}
@@ -90,7 +90,7 @@ export function OccurrenceCard({ occurrence: o, onOpen, onDirections, onClose, n
         style={({ pressed }) => ({ position: "absolute", right: 10, top: 10, width: 32, height: 32, alignItems: "center", justifyContent: "center", borderRadius: 16, backgroundColor: pressed ? colors.border : colors.muted })}
       >
         <X size={16} color={colors.foreground} />
-      </Pressable>
+      </PressableBox>
     </View>
   );
 }
