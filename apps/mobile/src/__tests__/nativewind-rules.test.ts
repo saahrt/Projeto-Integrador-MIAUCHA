@@ -57,4 +57,11 @@ describe("regras do NativeWind", () => {
       expect(offending).toEqual([]);
     },
   );
+
+  it.each(sourceFiles(root).map((f) => [f.slice(root.length + 1), f]))(
+    "%s não usa `text-lost` em texto (mensagem de erro é `text-lost-deep`, que passa no contraste AA)",
+    (_name, file) => {
+      expect(readFileSync(file, "utf8").match(/text-lost(?![-\w])/g) ?? []).toEqual([]);
+    },
+  );
 });

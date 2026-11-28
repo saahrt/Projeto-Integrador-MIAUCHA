@@ -64,7 +64,7 @@ export function SpeciesSelector({ value, onChange, error }: { value: Species; on
         </View>
       ) : null}
 
-      {error ? <Text className="font-ui-semibold text-xs text-lost">{error}</Text> : null}
+      {error ? <Text className="font-ui-semibold text-xs text-lost-deep">{error}</Text> : null}
     </View>
   );
 }

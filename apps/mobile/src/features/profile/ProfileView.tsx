@@ -77,7 +77,7 @@ export function ProfileView(p: Props) {
             Minhas ocorrências
           </Text>
           {p.occurrencesError ? (
-            <Text className="font-ui-semibold text-sm text-lost">{p.occurrencesError}</Text>
+            <Text className="font-ui-semibold text-sm text-lost-deep">{p.occurrencesError}</Text>
           ) : p.occurrences === null ? (
             <Text className="font-sans text-sm text-muted-foreground">Carregando ocorrências...</Text>
           ) : p.occurrences.length === 0 ? (

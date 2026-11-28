@@ -1,7 +1,7 @@
 import { Text } from "react-native";
 import { render, screen } from "@testing-library/react-native";
 import { colors } from "@miaucha/shared";
-import { AuthScreenLayout } from "../AuthScreenLayout";
+import { AuthScreenLayout, showsAuthPreview } from "../AuthScreenLayout";
 
 describe("AuthScreenLayout", () => {
   it("celular: cabeçalho laranja da marca com a logo (visual original), título em branco e o formulário embaixo", async () => {
@@ -20,7 +20,7 @@ describe("AuthScreenLayout", () => {
 
   it("tela larga: painel creme (não laranja) com a prévia do app ao lado do formulário", async () => {
     await render(
-      <AuthScreenLayout title="Bem-vindo ao Miaucha" subtitle="Juntos encontramos quem se perdeu" wide>
+      <AuthScreenLayout title="Bem-vindo ao Miaucha" subtitle="Juntos encontramos quem se perdeu" wide preview>
         <Text>formulário</Text>
       </AuthScreenLayout>,
     );
@@ -31,5 +31,12 @@ describe("AuthScreenLayout", () => {
     expect(screen.getByText("Conversa segura, só pelo seu nome público")).toBeOnTheScreen();
     expect(screen.getByRole("header", { name: "Bem-vindo ao Miaucha" })).toBeOnTheScreen();
     expect(screen.getByText("formulário")).toBeOnTheScreen();
+  });
+
+  it("a prévia (468 px) só aparece quando cabe no painel (metade da janela) e na altura", () => {
+    expect(showsAuthPreview(1000, 800)).toBe(false); // painel de ~404 px: invadiria o formulário
+    expect(showsAuthPreview(1130, 800)).toBe(true);
+    expect(showsAuthPreview(1440, 700)).toBe(false); // baixa demais
+    expect(showsAuthPreview(1440, 900)).toBe(true);
   });
 });
