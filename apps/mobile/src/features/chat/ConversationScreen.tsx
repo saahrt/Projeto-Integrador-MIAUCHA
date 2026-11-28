@@ -287,7 +287,7 @@ export function ConversationScreen({ conversationId, client, realtime, onBack, o
         }
       />
 
-      {error ? <Text className="px-4 pb-1 text-center font-ui-semibold text-xs text-lost">{error}</Text> : null}
+      {error ? <Text className="px-4 pb-1 text-center font-ui-semibold text-xs text-lost-deep">{error}</Text> : null}
 
       {c.canSend ? (
         <View className="border-t border-border bg-white px-3 pt-3" style={[{ paddingBottom: insets.bottom + 12 }, elevation.raised]}>

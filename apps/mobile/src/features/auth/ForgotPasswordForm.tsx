@@ -147,7 +147,7 @@ export function ForgotPasswordForm({ onRequestCode, onReset, onBack, loading, se
       )}
 
       {generalError ? (
-        <Text accessibilityRole="alert" className="text-center font-ui-semibold text-sm text-lost">
+        <Text accessibilityRole="alert" className="text-center font-ui-semibold text-sm text-lost-deep">
           {generalError}
         </Text>
       ) : null}

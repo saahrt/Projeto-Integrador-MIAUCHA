@@ -31,7 +31,7 @@ export function MyPetsCard({ pets, error, onAdd, onOpen }: Props) {
       </View>
 
       {error ? (
-        <Text className="font-ui-semibold text-sm text-lost">{error}</Text>
+        <Text className="font-ui-semibold text-sm text-lost-deep">{error}</Text>
       ) : pets === null ? (
         <Text className="font-sans text-sm text-muted-foreground">Carregando...</Text>
       ) : pets.length === 0 ? (

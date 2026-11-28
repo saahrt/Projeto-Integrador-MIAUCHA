@@ -8,7 +8,8 @@ import { RESEND_COOLDOWN_SECONDS } from "./ForgotPasswordForm";
 type Props = {
   email: string;
   onSubmit: (code: string) => void;
-  onResend: () => void | Promise<void>;
+  /** Devolve se o código foi reenviado: só então avisa e começa a contagem. */
+  onResend: () => Promise<boolean>;
   loading?: boolean;
   serverError?: string;
 };
@@ -23,8 +24,9 @@ export function VerifyEmailForm({ email, onSubmit, onResend, loading, serverErro
   useEffect(() => cooldown.start(), []); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function resend() {
+    setResent(false);
+    if (!(await onResend())) return;
     cooldown.start();
-    await onResend();
     setResent(true);
   }
 

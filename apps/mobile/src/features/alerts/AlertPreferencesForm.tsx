@@ -81,7 +81,7 @@ export function AlertPreferencesForm({ client, pushStatus, geofencing, onEnableG
   if (load.status === "error") {
     return (
       <View className="items-center gap-3 rounded-3xl border border-border bg-card p-5" style={elevation.card}>
-        <Text className="text-center font-sans text-sm text-lost">{load.message}</Text>
+        <Text className="text-center font-sans text-sm text-lost-deep">{load.message}</Text>
         <PrimaryButton title="Tentar de novo" variant="outline" onPress={() => void fetchPrefs()} />
       </View>
     );
@@ -117,7 +117,7 @@ export function AlertPreferencesForm({ client, pushStatus, geofencing, onEnableG
               </Pressable>
             ))}
           </View>
-          {errors.radiusKm ? <Text className="mt-1 font-ui-semibold text-xs text-lost">{errors.radiusKm}</Text> : null}
+          {errors.radiusKm ? <Text className="mt-1 font-ui-semibold text-xs text-lost-deep">{errors.radiusKm}</Text> : null}
         </View>
       </Card>
 
@@ -146,7 +146,7 @@ export function AlertPreferencesForm({ client, pushStatus, geofencing, onEnableG
       </Card>
 
       {message ? (
-        <Text className={message.kind === "ok" ? "text-center font-ui-semibold text-sm text-foreground" : "text-center font-ui-semibold text-sm text-lost"}>
+        <Text className={message.kind === "ok" ? "text-center font-ui-semibold text-sm text-foreground" : "text-center font-ui-semibold text-sm text-lost-deep"}>
           {message.text}
         </Text>
       ) : null}

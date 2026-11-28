@@ -1,14 +1,14 @@
 /* Acabamento só do navegador (importado por webStyles.web.ts). As cores repetem os tokens do tema. */
 html,
 body {
-  background: #f7f7f9;
+  background: #F8F8FA; /* colors.background */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
 
 ::selection {
-  background: #ffd9bf;
+  background: #FFE1CC; /* colors.brandTint */
 }
 
 /* Botões, abas e links reagem com suavidade ao mouse e ao toque. */
@@ -34,7 +34,7 @@ body {
 [role="tab"]:focus-visible,
 [role="link"]:focus-visible,
 [role="checkbox"]:focus-visible {
-  outline: 3px solid #2d6cdf;
+  outline: 3px solid #2D6CDF; /* colors.accent */
   outline-offset: 3px;
 }
 
@@ -48,7 +48,7 @@ textarea {
 /* Barras de rolagem discretas. */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #d5d5dd transparent;
+  scrollbar-color: #E7E7EC transparent; /* colors.border */
 }
 
 @media (prefers-reduced-motion: reduce) {

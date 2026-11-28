@@ -11,6 +11,14 @@ import { AuthPreview } from "./AuthPreview";
 const FORM_WIDTH = 420;
 /** Abaixo desta altura de janela, o painel da marca fica sem a prévia (não caberia). */
 const PREVIEW_MIN_HEIGHT = 780;
+/** Largura da prévia (`AuthPreview`) e o recuo do painel dos dois lados. */
+const PREVIEW_WIDTH = 468;
+const PANEL_PADDING = 48;
+
+/** A prévia só aparece quando cabe no painel da marca (metade da janela, menos o recuo) e na altura. */
+export function showsAuthPreview(width: number, height: number): boolean {
+  return width / 2 - PANEL_PADDING * 2 >= PREVIEW_WIDTH && height >= PREVIEW_MIN_HEIGHT;
+}
 
 /** Os três motivos mostrados no painel da marca (tela larga). */
 const REASONS: { Icon: LucideIcon; text: string }[] = [
@@ -25,22 +33,24 @@ type Props = {
   children: ReactNode;
   /** Força o layout (testes). Sem ele, vem da largura da tela. */
   wide?: boolean;
+  /** Força a prévia do app no painel (testes). Sem ele, vem do tamanho da janela. */
+  preview?: boolean;
 };
 
 /**
  * Telas de entrada. No celular (visual original): cabeçalho laranja com a logo e o formulário embaixo.
  * Em tela larga: painel creme com a prévia do app à esquerda e o formulário à direita.
  */
-export function AuthScreenLayout({ title, subtitle, children, wide: forceWide }: Props) {
+export function AuthScreenLayout({ title, subtitle, children, wide: forceWide, preview: forcePreview }: Props) {
   const insets = useSafeAreaInsets();
   const layout = useLayout();
-  const { height } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const wide = forceWide ?? layout.wide;
 
   if (wide) {
     return (
       <View className="flex-1 flex-row bg-white">
-        <View testID="auth-brand-panel" style={{ flex: 1, padding: 48, justifyContent: "space-between", gap: 28, backgroundColor: colors.cream }}>
+        <View testID="auth-brand-panel" style={{ flex: 1, padding: PANEL_PADDING, justifyContent: "space-between", gap: 28, backgroundColor: colors.cream }}>
           <View className="flex-row items-center gap-2.5">
             <AppLogo size={40} />
             <Text className="font-ui-extrabold text-2xl tracking-tight text-foreground">Miaucha</Text>
@@ -55,7 +65,7 @@ export function AuthScreenLayout({ title, subtitle, children, wide: forceWide }:
                 A vizinhança avisa, o mapa mostra e o tutor reencontra o seu pet.
               </Text>
             </View>
-            {height >= PREVIEW_MIN_HEIGHT ? <AuthPreview /> : null}
+            {(forcePreview ?? showsAuthPreview(width, height)) ? <AuthPreview /> : null}
             <View className="gap-2.5">
               {REASONS.map(({ Icon, text }) => (
                 <View key={text} className="flex-row items-center gap-3">

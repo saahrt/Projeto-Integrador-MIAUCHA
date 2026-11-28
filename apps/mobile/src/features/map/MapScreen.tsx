@@ -193,7 +193,7 @@ export function MapScreen({ getLocation, client, cache, onOpen, onDirections, on
 
         {data.error ? (
           <View className="flex-row items-center gap-2 rounded-2xl bg-white px-4 py-3" style={FLOATING}>
-            <Text className="flex-1 font-ui-semibold text-sm text-lost">{data.error}</Text>
+            <Text className="flex-1 font-ui-semibold text-sm text-lost-deep">{data.error}</Text>
             <PressableBox
               accessibilityRole="button"
               accessibilityLabel="Tentar de novo"
