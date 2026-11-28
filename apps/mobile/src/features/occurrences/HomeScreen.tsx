@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
+import { RefreshControl, ScrollView, Text, View } from "react-native";
 import { ChevronRight, CloudOff, Map as MapIcon, Plus, Radar, SearchX } from "lucide-react-native";
 import { SEARCH_RADIUS_OPTIONS_KM, colors, elevation, type PublicOccurrence } from "@miaucha/shared";
-import { EmptyState, FilterChips, PetCard, Skeleton, TabHeader } from "@/components";
+import { EmptyState, FilterChips, PetCard, Skeleton, TabHeader, PressableBox } from "@/components";
 import type { GetLocation, LocationResult } from "@/features/location/currentLocation";
 import { LocationProblem } from "@/features/location/LocationProblem";
 import type { OccurrencesClient } from "./occurrencesClient";
@@ -128,7 +128,7 @@ export function HomeScreen({ userName, getLocation, client, onOpen, onRegister, 
       </ScrollView>
 
       {/* A ação da tela: a única peça sólida na cor da marca que fica sempre à vista. */}
-      <Pressable
+      <PressableBox
         accessibilityRole="button"
         accessibilityLabel="Registrar ocorrência"
         onPress={onRegister}
@@ -150,7 +150,7 @@ export function HomeScreen({ userName, getLocation, client, onOpen, onRegister, 
       >
         <Plus size={20} color={colors.white} strokeWidth={2.6} />
         <Text className="font-ui-bold text-base text-white">Registrar ocorrência</Text>
-      </Pressable>
+      </PressableBox>
     </View>
   );
 }
@@ -176,7 +176,7 @@ function NearbyList({
   const gridWidth = Math.min(contentWidth, PAGE_MAX_WIDTH) - 40;
   const cardWidth = Math.floor((gridWidth - GRID_GAP * (petColumns - 1)) / petColumns);
   const openMap = onOpenMap ? (
-    <Pressable
+    <PressableBox
       accessibilityRole="button"
       accessibilityLabel="Ver no mapa"
       onPress={onOpenMap}
@@ -194,7 +194,7 @@ function NearbyList({
       <MapIcon size={16} color={colors.brand} />
       <Text className="font-ui-bold text-sm text-brand-deep">Ver no mapa</Text>
       <ChevronRight size={16} color={colors.brand} />
-    </Pressable>
+    </PressableBox>
   ) : null;
   return (
     <>

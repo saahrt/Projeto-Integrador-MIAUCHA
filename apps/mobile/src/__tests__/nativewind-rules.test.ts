@@ -43,4 +43,18 @@ describe("regras do NativeWind", () => {
       expect(offending).toEqual([]);
     },
   );
+
+  it.each(sourceFiles(root).map((f) => [f.slice(root.length + 1), f]))(
+    "%s não passa `style` em função para um <Pressable> (no aparelho o NativeWind descarta; use <PressableBox>)",
+    (_name, file) => {
+      const source = readFileSync(file, "utf8");
+      // Do "<Pressable" até o próximo "<" (o primeiro filho): é onde ficam as props do elemento.
+      const offending = source
+        .split(/<Pressable\b/)
+        .slice(1)
+        .map((rest) => rest.slice(0, rest.indexOf("<") === -1 ? undefined : rest.indexOf("<")))
+        .filter((props) => /\bstyle=\{\s*\(/.test(props));
+      expect(offending).toEqual([]);
+    },
+  );
 });
