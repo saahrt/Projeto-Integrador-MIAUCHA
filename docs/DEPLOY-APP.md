@@ -68,3 +68,9 @@ O `runtimeVersion` usa a política `fingerprint`: muda sozinho quando algo nativ
 - Mudou algo nativo → gere um build novo (`eas-build.yml` ou o comando acima) e instale.
 
 O perfil `development` (dev client) carrega o JS do Metro local e não usa o EAS Update.
+
+## Como a atualização chega ao aparelho
+
+O APK traz embutido o JavaScript do commit em que foi gerado. Ao abrir, o `expo-updates` procura uma atualização do canal e baixa em segundo plano. O `ApplyUpdates` (`apps/mobile/src/features/updates/ApplyUpdates.tsx`) reinicia o app assim que o download termina, com o aviso "Atualizando o Miaucha...". Sem ele, a atualização só entrava na abertura seguinte, e uma instalação nova abria primeiro no código antigo.
+
+O `ApplyUpdates` só existe nos APKs gerados depois dele. Um APK mais antigo ainda abre uma vez no código embutido antes de aplicar a atualização; para quem vai instalar do zero (apresentação, banca), gere um build novo.

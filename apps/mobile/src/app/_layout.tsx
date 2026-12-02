@@ -22,6 +22,7 @@ import { onboardingStore, shouldShowOnboarding } from "@/features/onboarding";
 import { PetsClientProvider } from "@/features/pets";
 import { statusBarStyleFor } from "@/lib/statusBar";
 import { ProfileClientProvider } from "@/features/profile";
+import { ApplyUpdates } from "@/features/updates/ApplyUpdates";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -61,6 +62,8 @@ export default function RootLayout() {
         </PetsClientProvider>
       </AuthProvider>
       </DemoInfoProvider>
+      {/* Por último, para o aviso "Atualizando o Miaucha..." ficar por cima de tudo. */}
+      <ApplyUpdates />
     </SafeAreaProvider>
   );
 }
