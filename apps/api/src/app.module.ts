@@ -26,6 +26,8 @@ import { AccountService } from "./me/account.service";
 import { MeController } from "./me/me.controller";
 import { OccurrencesController } from "./occurrences/occurrences.controller";
 import { OccurrencesService } from "./occurrences/occurrences.service";
+import { OrganizationsController } from "./organizations/organizations.controller";
+import { OrganizationsService } from "./organizations/organizations.service";
 import { PetsController } from "./pets/pets.controller";
 import { PetsService } from "./pets/pets.service";
 import { S3PhotoStorage } from "./storage/s3-photo-storage";
@@ -47,7 +49,7 @@ export class AppModule implements OnApplicationShutdown {
           errorMessage: "Muitas tentativas. Espere um pouco e tente de novo.",
         }),
       ],
-      controllers: [HealthController, AuthController, MeController, PetsController, OccurrencesController, ChatController, AlertsController, ServicesController, AbuseController],
+      controllers: [HealthController, AuthController, MeController, PetsController, OccurrencesController, ChatController, AlertsController, ServicesController, AbuseController, OrganizationsController],
       providers: [
         AuthService,
         AccessTokenGuard,
@@ -55,6 +57,7 @@ export class AppModule implements OnApplicationShutdown {
         PetsService,
         OccurrencesService,
         ServicesService,
+        OrganizationsService,
         ChatService,
         ChatGateway,
         ChatThrottlerGuard,

@@ -50,7 +50,9 @@ export class AccountService {
          from chat_photos ph
          join conversations c on c.id = ph.conversation_id
          join occurrences o on o.id = c.occurrence_id
-        where c.author_id = $1 or c.requester_id = $1 or o.author_id = $1`,
+        where c.author_id = $1 or c.requester_id = $1 or o.author_id = $1
+       union
+       select ph.object_key, ph.uploaded_at is null from ong_post_photos ph join ong_posts p on p.id = ph.post_id where p.org_id = $1`,
       [userId],
     );
     return rows.flatMap((r) => (r.pending ? [r.object_key, pendingKey(r.object_key)] : [r.object_key]));

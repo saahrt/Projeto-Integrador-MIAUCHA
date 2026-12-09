@@ -87,6 +87,7 @@ export default function ProfileTab() {
       onOpenAlertPreferences={() => router.push("/alert-preferences")}
       onOpenPrivacy={() => router.push("/privacy")}
       onOpenHelp={() => router.push("/help")}
+      onOpenOrganization={() => router.push("/ongs/organization")}
       onLogout={() => void signOut()}
       onDeleteAccount={confirmDeleteAccount}
       deletingAccount={deleting}

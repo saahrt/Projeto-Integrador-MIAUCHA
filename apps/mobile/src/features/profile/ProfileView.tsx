@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
-import { Bell, ChevronRight, Heart, HelpCircle, LogOut, MapPin, ShieldCheck, Trash2 } from "lucide-react-native";
+import { Bell, ChevronRight, Heart, HeartHandshake, HelpCircle, LogOut, MapPin, ShieldCheck, Trash2 } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, elevation, speciesLabel, formatTimeAgo, withAlpha, type MyPet, type PublicOccurrence } from "@miaucha/shared";
 import { Card, SpeciesIcon, StatusBadge, StatusBarScrim } from "@/components";
@@ -23,6 +23,7 @@ type Props = {
   onOpenAlertPreferences: () => void;
   onOpenPrivacy: () => void;
   onOpenHelp: () => void;
+  onOpenOrganization: () => void;
   onLogout: () => void;
   /** NF-01: quem chama confirma antes de excluir. */
   onDeleteAccount: () => void;
@@ -126,6 +127,7 @@ export function ProfileView(p: Props) {
           <SettingsItem icon={<Bell size={18} color={colors.brand} />} tint={colors.brandSoft} label="Notificações" onPress={p.onOpenAlertPreferences} />
           <SettingsItem icon={<MapPin size={18} color={colors.brand} />} tint={colors.brandSoft} label="Localização" onPress={p.onOpenAlertPreferences} />
           <SettingsItem icon={<ShieldCheck size={18} color={colors.foreground} />} tint={colors.muted} label="Política de privacidade" onPress={p.onOpenPrivacy} />
+          <SettingsItem icon={<HeartHandshake size={18} color={colors.brand} />} tint={colors.brandSoft} label="Minha organização (ONG)" onPress={p.onOpenOrganization} />
           <SettingsItem icon={<HelpCircle size={18} color={colors.brand} />} tint={colors.brandSoft} label="Ajuda" onPress={p.onOpenHelp} />
           <SettingsItem icon={<LogOut size={18} color={colors.lost} />} tint={withAlpha(colors.lost, 0.1)} label="Sair da conta" onPress={p.onLogout} />
           <SettingsItem

@@ -24,6 +24,7 @@ import { statusBarStyleFor } from "@/lib/statusBar";
 import { ProfileClientProvider } from "@/features/profile";
 import { ServicesClientProvider } from "@/features/services";
 import { AbuseClientProvider } from "@/features/abuse";
+import { OngsClientProvider } from "@/features/ongs";
 import { ApplyUpdates } from "@/features/updates/ApplyUpdates";
 
 SplashScreen.preventAutoHideAsync();
@@ -53,6 +54,7 @@ export default function RootLayout() {
             <ProfileClientProvider client={clients.profile}>
             <ServicesClientProvider client={clients.services}>
             <AbuseClientProvider client={clients.abuse}>
+            <OngsClientProvider client={clients.ongs}>
               <AlertsLayer clients={clients}>
                 <SessionChatProvider client={clients.chat} realtime={clients.chatRealtime}>
                   <RouteStatusBar />
@@ -61,6 +63,7 @@ export default function RootLayout() {
                   <Stack screenOptions={{ headerShown: false }} />
                 </SessionChatProvider>
               </AlertsLayer>
+            </OngsClientProvider>
             </AbuseClientProvider>
             </ServicesClientProvider>
             </ProfileClientProvider>
