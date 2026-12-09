@@ -36,6 +36,14 @@ function setup({
 }
 
 describe("HomeScreen (aba Início)", () => {
+  it("atalho para denunciar maus-tratos", async () => {
+    const { props } = setup();
+    const onReportAbuse = jest.fn();
+    await render(<HomeScreen {...props} onReportAbuse={onReportAbuse} />);
+    await fireEvent.press(await screen.findByRole("button", { name: "Denunciar maus-tratos" }));
+    expect(onReportAbuse).toHaveBeenCalled();
+  });
+
   it("atalho para o diretório de serviços pet", async () => {
     const { props } = setup();
     const onOpenServices = jest.fn();

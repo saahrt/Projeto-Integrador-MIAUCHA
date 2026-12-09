@@ -31,6 +31,7 @@ export default function Home() {
       onOpenSettings={openAppSettings}
       onOpenMap={() => router.push("/map")}
       onOpenServices={() => router.push("/services")}
+      onReportAbuse={() => router.push("/abuse-report")}
     />
   );
 }
