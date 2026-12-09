@@ -3,7 +3,7 @@ import { statusBarStyleFor } from "../statusBar";
 describe("statusBarStyleFor", () => {
   it.each(["/occurrences/abc", "/pets/abc"])("%s tem foto no topo → ícones claros", (path) => expect(statusBarStyleFor(path)).toBe("light"));
 
-  it.each(["/", "/alerts", "/chat", "/profile", "/login", "/forgot-password", "/verify-email", "/consent"])("%s tem a faixa laranja no topo → ícones claros", (path) =>
+  it.each(["/", "/alerts", "/chat", "/profile", "/login", "/forgot-password", "/verify-email", "/consent", "/services"])("%s tem a faixa laranja no topo → ícones claros", (path) =>
     expect(statusBarStyleFor(path)).toBe("light"),
   );
 

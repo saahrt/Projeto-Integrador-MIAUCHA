@@ -43,6 +43,16 @@ Depois reinicie o Expo com `npx expo start --tunnel ngrok --clear` (a variável 
 - **750 horas por mês** por conta: dá para um serviço ligado o mês todo. Se acabar, o serviço fica suspenso até o mês seguinte.
 - O disco é apagado a cada reinício. A API não guarda nada em disco (banco e fotos estão no Supabase).
 
+## Diretório de serviços pet (dados do OpenStreetMap)
+
+Depois do deploy que cria a tabela `pet_services` (migração 013), importe os estabelecimentos da região, em `apps/api`:
+
+```bash
+pnpm services:import -- -22.5446 -44.1714 40   # Barra Mansa e ~40 km em volta
+```
+
+O script tenta de novo quando o Overpass está lotado e pode rodar outras vezes: atualiza pelo id do OSM, sem duplicar. Os usuários completam o diretório pelo app ("Indicar um estabelecimento").
+
 ## Segurança do Supabase (já configurado; não desfaça)
 
 O app nunca fala direto com o Supabase: tudo passa pela API, que conecta no Postgres como `postgres` (o RLS não se aplica a ela) e manda as fotos pelo endpoint S3 do Storage. Por isso o banco fica fechado para quem tem só as chaves do projeto:

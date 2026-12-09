@@ -30,6 +30,7 @@ export default function Home() {
       onRegister={() => router.push("/occurrences/new")}
       onOpenSettings={openAppSettings}
       onOpenMap={() => router.push("/map")}
+      onOpenServices={() => router.push("/services")}
     />
   );
 }

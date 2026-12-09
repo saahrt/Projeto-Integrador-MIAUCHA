@@ -22,6 +22,7 @@ import { onboardingStore, shouldShowOnboarding } from "@/features/onboarding";
 import { PetsClientProvider } from "@/features/pets";
 import { statusBarStyleFor } from "@/lib/statusBar";
 import { ProfileClientProvider } from "@/features/profile";
+import { ServicesClientProvider } from "@/features/services";
 import { ApplyUpdates } from "@/features/updates/ApplyUpdates";
 
 SplashScreen.preventAutoHideAsync();
@@ -49,6 +50,7 @@ export default function RootLayout() {
         <PetsClientProvider client={clients.pets}>
           <OccurrencesClientProvider client={clients.occurrences}>
             <ProfileClientProvider client={clients.profile}>
+            <ServicesClientProvider client={clients.services}>
               <AlertsLayer clients={clients}>
                 <SessionChatProvider client={clients.chat} realtime={clients.chatRealtime}>
                   <RouteStatusBar />
@@ -57,6 +59,7 @@ export default function RootLayout() {
                   <Stack screenOptions={{ headerShown: false }} />
                 </SessionChatProvider>
               </AlertsLayer>
+            </ServicesClientProvider>
             </ProfileClientProvider>
           </OccurrencesClientProvider>
         </PetsClientProvider>
