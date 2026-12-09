@@ -42,6 +42,11 @@ function props(overrides: Partial<Parameters<typeof ProfileView>[0]> = {}) {
 }
 
 describe("ProfileView (aba Perfil)", () => {
+  it("ao rolar, o conteúdo não passa por cima da hora e da bateria (faixa fixa na barra de status)", async () => {
+    await render(<ProfileView {...props()} />);
+    expect(screen.getByTestId("status-bar-scrim")).toBeOnTheScreen();
+  });
+
   it("mostra nome, pseudônimo público e contadores, sem e-mail", async () => {
     await render(<ProfileView {...props()} />);
     expect(screen.getByText("Ana Souza")).toBeOnTheScreen();
