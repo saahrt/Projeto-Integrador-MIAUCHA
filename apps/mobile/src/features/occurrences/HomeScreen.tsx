@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { RefreshControl, ScrollView, Text, View } from "react-native";
-import { ChevronRight, CloudOff, Map as MapIcon, Plus, Radar, SearchX, Store, ShieldAlert } from "lucide-react-native";
+import { ChevronRight, CloudOff, HeartHandshake, Map as MapIcon, Plus, Radar, SearchX, ShieldAlert, Store } from "lucide-react-native";
 import { SEARCH_RADIUS_OPTIONS_KM, colors, elevation, type PublicOccurrence } from "@miaucha/shared";
 import { EmptyState, FilterChips, PetCard, Skeleton, StatusBarScrim, TabHeader, PressableBox } from "@/components";
 import type { GetLocation, LocationResult } from "@/features/location/currentLocation";
@@ -27,6 +27,7 @@ type Props = {
   onOpenMap?: () => void;
   /** Diretório de serviços pet (veterinárias, pet shops, abrigos, rações). */
   onOpenServices?: () => void;
+  onOpenOngs?: () => void;
   /** Denúncia de maus-tratos (canais oficiais e registro no Miaucha). */
   onReportAbuse?: () => void;
   /** Mude o valor para recarregar sem mostrar "carregando" (ex.: ao voltar para a aba). */
@@ -42,7 +43,7 @@ export function lostNearbyLabel(count: number): string {
 }
 
 /** Aba Início: pets perdidos, avistados e encontrados no raio escolhido (5 km de início, até 30 km). */
-export function HomeScreen({ userName, getLocation, client, onOpen, onRegister, onOpenSettings, onOpenMap, onOpenServices, onReportAbuse, refreshSignal, now }: Props) {
+export function HomeScreen({ userName, getLocation, client, onOpen, onRegister, onOpenSettings, onOpenMap, onOpenServices, onOpenOngs, onReportAbuse, refreshSignal, now }: Props) {
   const [state, setState] = useState<State>({ status: "loading" });
   const [refreshing, setRefreshing] = useState(false);
   const [radiusKm, setRadiusKm] = useState(HOME_RADIUS_KM);
@@ -113,6 +114,26 @@ export function HomeScreen({ userName, getLocation, client, onOpen, onRegister, 
               <View className="flex-1">
                 <Text className="font-ui-extrabold text-base text-foreground">Serviços pet perto de você</Text>
                 <Text className="font-sans text-xs text-muted-foreground">Veterinárias, pet shops, abrigos e rações</Text>
+              </View>
+              <ChevronRight size={18} color={colors.mutedForeground} />
+            </PressableBox>
+          ) : null}
+          {onOpenOngs ? (
+            <PressableBox
+              accessibilityRole="button"
+              accessibilityLabel="ONGs e adoção"
+              onPress={onOpenOngs}
+              style={({ pressed }) => [
+                { minHeight: 64, flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 20, borderWidth: 1, borderColor: colors.border, padding: 14, backgroundColor: pressed ? colors.muted : colors.white },
+                elevation.card,
+              ]}
+            >
+              <View className="h-11 w-11 items-center justify-center rounded-2xl bg-brand-soft">
+                <HeartHandshake size={22} color={colors.brand} />
+              </View>
+              <View className="flex-1">
+                <Text className="font-ui-extrabold text-base text-foreground">ONGs e adoção</Text>
+                <Text className="font-sans text-xs text-muted-foreground">Adoções, feiras e campanhas da região</Text>
               </View>
               <ChevronRight size={18} color={colors.mutedForeground} />
             </PressableBox>

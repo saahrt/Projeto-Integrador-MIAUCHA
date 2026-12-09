@@ -35,6 +35,7 @@ function props(overrides: Partial<Parameters<typeof ProfileView>[0]> = {}) {
     onOpenAlertPreferences: jest.fn(),
     onOpenPrivacy: jest.fn(),
     onOpenHelp: jest.fn(),
+    onOpenOrganization: jest.fn(),
     onLogout: jest.fn(),
     onDeleteAccount: jest.fn(),
     ...overrides,
@@ -102,6 +103,8 @@ describe("ProfileView (aba Perfil)", () => {
     expect(p.onOpenPrivacy).toHaveBeenCalled();
     await fireEvent.press(screen.getByRole("button", { name: "Ajuda" }));
     expect(p.onOpenHelp).toHaveBeenCalled();
+    await fireEvent.press(screen.getByRole("button", { name: "Minha organização (ONG)" }));
+    expect(p.onOpenOrganization).toHaveBeenCalled();
     await fireEvent.press(screen.getByRole("button", { name: "Sair da conta" }));
     expect(p.onLogout).toHaveBeenCalled();
   });

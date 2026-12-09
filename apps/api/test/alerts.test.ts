@@ -104,6 +104,8 @@ describe("PUT /me/location (AL-06)", () => {
       { table_name: "chat_messages", column_name: "location" },
       { table_name: "occurrences", column_name: "location" },
       { table_name: "occurrences", column_name: "public_location" },
+      // Local público escolhido pela organização para a publicação (abrigo, feira): ver organizations.test.ts.
+      { table_name: "ong_posts", column_name: "location" },
       { table_name: "pet_services", column_name: "location" },
     ]);
     // Nem número que pareça coordenada nas tabelas dos alertas.

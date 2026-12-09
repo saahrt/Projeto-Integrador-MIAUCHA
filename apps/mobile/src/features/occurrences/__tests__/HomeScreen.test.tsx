@@ -50,6 +50,14 @@ describe("HomeScreen (aba Início)", () => {
     expect(onReportAbuse).toHaveBeenCalled();
   });
 
+  it("atalho para o mural das ONGs", async () => {
+    const { props } = setup();
+    const onOpenOngs = jest.fn();
+    await render(<HomeScreen {...props} onOpenOngs={onOpenOngs} />);
+    await fireEvent.press(await screen.findByRole("button", { name: "ONGs e adoção" }));
+    expect(onOpenOngs).toHaveBeenCalled();
+  });
+
   it("atalho para o diretório de serviços pet", async () => {
     const { props } = setup();
     const onOpenServices = jest.fn();
