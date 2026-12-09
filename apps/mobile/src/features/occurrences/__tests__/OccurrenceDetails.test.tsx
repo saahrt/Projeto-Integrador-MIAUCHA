@@ -27,7 +27,7 @@ const thor: PublicOccurrence = {
 };
 
 async function setup(data: Partial<PublicOccurrence> = {}, extra: { resolving?: boolean; chatLoading?: boolean; chatError?: string } = {}) {
-  const handlers = { onBack: jest.fn(), onDirections: jest.fn(), onResolve: jest.fn(), onChat: jest.fn(), onReportSighting: jest.fn(), onEdit: jest.fn() };
+  const handlers = { onBack: jest.fn(), onDirections: jest.fn(), onResolve: jest.fn(), onChat: jest.fn(), onReportSighting: jest.fn(), onEdit: jest.fn(), onShare: jest.fn() };
   await render(<OccurrenceDetails occurrence={{ ...thor, ...data }} now={now} {...handlers} {...extra} />);
   return handlers;
 }
@@ -60,6 +60,14 @@ describe("OccurrenceDetails", () => {
     expect(screen.getByLabelText("Gato avistado ainda não tem foto")).toBeOnTheScreen();
     expect(screen.getByText("Região aproximada no mapa")).toBeOnTheScreen();
     expect(screen.getAllByText("Não informado")).toHaveLength(2);
+  });
+
+  it("'Compartilhar' divulga a ocorrência aberta; resolvida não tem o botão", async () => {
+    const { onShare } = await setup();
+    await fireEvent.press(screen.getByRole("button", { name: "Compartilhar" }));
+    expect(onShare).toHaveBeenCalledTimes(1);
+    await setup({ status: "resolved" });
+    expect(screen.queryByRole("button", { name: "Compartilhar" })).toBeNull();
   });
 
   it("'Como chegar' usa o ponto público (MP-06)", async () => {

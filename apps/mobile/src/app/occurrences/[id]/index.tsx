@@ -1,13 +1,14 @@
 import { useCallback, useState } from "react";
-import { Linking, Platform, Text, View } from "react-native";
+import { Linking, Platform, Share, Text, View } from "react-native";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import type { PublicOccurrence } from "@miaucha/shared";
 import { PrimaryButton } from "@/components";
 import { useChat } from "@/features/chat";
-import { OccurrenceDetails, createDeviceDirections, useOccurrencesClient } from "@/features/occurrences";
+import { OccurrenceDetails, createDeviceDirections, createDeviceShare, useOccurrencesClient } from "@/features/occurrences";
 import { showAlert } from "@/lib/dialog";
 
 const showDirections = createDeviceDirections({ Linking, Alert: { alert: showAlert }, Platform });
+const shareOccurrence = createDeviceShare({ Share, alert: showAlert });
 
 export default function OccurrenceDetailsRoute() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -73,6 +74,7 @@ export default function OccurrenceDetailsRoute() {
         occurrence={occurrence}
         onBack={() => router.back()}
         onDirections={showDirections}
+        onShare={() => void shareOccurrence(occurrence)}
         onResolve={confirmResolve}
         resolving={resolving}
         resolveError={resolveError}
