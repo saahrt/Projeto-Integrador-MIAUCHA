@@ -90,6 +90,28 @@ describe("createHttpAuthClient", () => {
       await expect(client.login({ email: "x", password: "y" })).rejects.toThrow("E-mail inválido");
     });
 
+    it("servidor não responde em 30 s → desiste com mensagem clara (a tela não fica carregando para sempre)", async () => {
+      jest.useFakeTimers();
+      try {
+        let aborted = false;
+        const fetch: FetchLike = (_url, init) =>
+          new Promise((_resolve, reject) => {
+            init.signal?.addEventListener("abort", () => {
+              aborted = true;
+              reject(Object.assign(new Error("Aborted"), { name: "AbortError" }));
+            });
+          });
+        const client = createHttpAuthClient({ baseUrl: "https://api.teste", storage: memoryStorage(), fetch });
+        const result = client.login({ email: "ana@exemplo.com", password: "segura123" });
+        const assertion = expect(result).rejects.toThrow("O servidor demorou para responder. Confira a internet e tente de novo em instantes.");
+        await jest.advanceTimersByTimeAsync(30_000);
+        await assertion;
+        expect(aborted).toBe(true);
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
     it("sem rede → mensagem de conexão", async () => {
       const { client } = setup({ "POST /auth/login": () => "network-error" });
       await expect(client.login({ email: "a@b.com", password: "x" })).rejects.toThrow(
