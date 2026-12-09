@@ -34,6 +34,7 @@ describe("runMigrations", () => {
       "009_sightings.sql",
       "010_photo_confirm_and_alert_kind.sql",
       "011_login_attempts.sql",
+      "012_keep_chat_reports.sql",
     ]);
   });
 
