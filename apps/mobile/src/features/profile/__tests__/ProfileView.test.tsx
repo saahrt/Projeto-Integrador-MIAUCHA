@@ -36,6 +36,7 @@ function props(overrides: Partial<Parameters<typeof ProfileView>[0]> = {}) {
     onOpenPrivacy: jest.fn(),
     onOpenHelp: jest.fn(),
     onLogout: jest.fn(),
+    onDeleteAccount: jest.fn(),
     ...overrides,
   };
 }
@@ -98,6 +99,20 @@ describe("ProfileView (aba Perfil)", () => {
     expect(p.onOpenHelp).toHaveBeenCalled();
     await fireEvent.press(screen.getByRole("button", { name: "Sair da conta" }));
     expect(p.onLogout).toHaveBeenCalled();
+  });
+
+  it("excluir conta (NF-01): chama a ação, trava enquanto exclui e mostra o erro", async () => {
+    const p = props();
+    const view = await render(<ProfileView {...p} />);
+    await fireEvent.press(screen.getByRole("button", { name: "Excluir conta" }));
+    expect(p.onDeleteAccount).toHaveBeenCalledTimes(1);
+
+    await view.rerender(<ProfileView {...p} deletingAccount />);
+    await fireEvent.press(screen.getByRole("button", { name: "Excluindo conta..." }));
+    expect(p.onDeleteAccount).toHaveBeenCalledTimes(1);
+
+    await view.rerender(<ProfileView {...p} accountError="Tente de novo em instantes." />);
+    expect(screen.getByText("Tente de novo em instantes.")).toBeOnTheScreen();
   });
 
   it("mantém o card Meus Pets", async () => {

@@ -99,6 +99,18 @@ describe("withDemoGoogle (botão do Google sem credenciais, em desenvolvimento)"
     expect(swap).toHaveBeenLastCalledWith(clients);
   });
 
+  it("excluir a conta na demonstração também devolve os clientes reais, sem tocar na conta de verdade", async () => {
+    const swap = jest.fn();
+    const original = real(false);
+    original.auth.deleteAccount = jest.fn(async () => {});
+    const clients = withDemoGoogle(original, { isDev: true, swap });
+    await clients.auth.loginWithGoogle();
+    const demo = swap.mock.calls[0][0] as AppClients;
+    await demo.auth.deleteAccount();
+    expect(original.auth.deleteAccount).not.toHaveBeenCalled();
+    expect(swap).toHaveBeenLastCalledWith(clients);
+  });
+
   it("com o Google de verdade configurado, nada muda", () => {
     const original = real(true);
     expect(withDemoGoogle(original, { isDev: true, swap: jest.fn() })).toBe(original);

@@ -17,6 +17,8 @@ export type AuthClient = {
   supportsGoogle?: boolean;
   saveConsent(consent: Consent): Promise<void>;
   logout(): Promise<void>;
+  /** NF-01: exclui a conta e os dados dela. Se falhar, a sessão continua. */
+  deleteAccount(): Promise<void>;
   /** Avisa quando a sessão salva deixa de valer (refresh recusado pela API). Devolve como parar de ouvir. */
   onSessionExpired?(listener: () => void): () => void;
 };
@@ -41,6 +43,8 @@ type AuthContextValue = {
   canUseGoogle: boolean;
   acceptConsent(consent: Consent): Promise<void>;
   logout(): Promise<void>;
+  /** Devolve se a conta foi excluída (o erro fica em `error`). */
+  deleteAccount(): Promise<boolean>;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -98,6 +102,11 @@ export function AuthProvider({ client, children }: { client: AuthClient; childre
       logout: () =>
         run(async () => {
           await client.logout();
+          dispatch({ type: "signedOut" });
+        }),
+      deleteAccount: () =>
+        attempt(async () => {
+          await client.deleteAccount();
           dispatch({ type: "signedOut" });
         }),
     }),
