@@ -21,6 +21,7 @@ import { ConsoleMailer } from "./mail/mailer";
 import { GmailApiMailer } from "./mail/gmail-mailer";
 import { ResendMailer } from "./mail/resend-mailer";
 import { HealthController } from "./health.controller";
+import { AccountService } from "./me/account.service";
 import { MeController } from "./me/me.controller";
 import { OccurrencesController } from "./occurrences/occurrences.controller";
 import { OccurrencesService } from "./occurrences/occurrences.service";
@@ -47,6 +48,7 @@ export class AppModule implements OnApplicationShutdown {
       providers: [
         AuthService,
         AccessTokenGuard,
+        AccountService,
         PetsService,
         OccurrencesService,
         ChatService,

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
-import { Bell, ChevronRight, Heart, HelpCircle, LogOut, MapPin, ShieldCheck } from "lucide-react-native";
+import { Bell, ChevronRight, Heart, HelpCircle, LogOut, MapPin, ShieldCheck, Trash2 } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, elevation, speciesLabel, formatTimeAgo, withAlpha, type MyPet, type PublicOccurrence } from "@miaucha/shared";
 import { Card, SpeciesIcon, StatusBadge } from "@/components";
@@ -24,6 +24,10 @@ type Props = {
   onOpenPrivacy: () => void;
   onOpenHelp: () => void;
   onLogout: () => void;
+  /** NF-01: quem chama confirma antes de excluir. */
+  onDeleteAccount: () => void;
+  deletingAccount?: boolean;
+  accountError?: string;
 };
 
 
@@ -121,8 +125,21 @@ export function ProfileView(p: Props) {
           <SettingsItem icon={<MapPin size={18} color={colors.brand} />} tint={colors.brandSoft} label="Localização" onPress={p.onOpenAlertPreferences} />
           <SettingsItem icon={<ShieldCheck size={18} color={colors.foreground} />} tint={colors.muted} label="Política de privacidade" onPress={p.onOpenPrivacy} />
           <SettingsItem icon={<HelpCircle size={18} color={colors.brand} />} tint={colors.brandSoft} label="Ajuda" onPress={p.onOpenHelp} />
-          <SettingsItem icon={<LogOut size={18} color={colors.lost} />} tint={withAlpha(colors.lost, 0.1)} label="Sair da conta" onPress={p.onLogout} last />
+          <SettingsItem icon={<LogOut size={18} color={colors.lost} />} tint={withAlpha(colors.lost, 0.1)} label="Sair da conta" onPress={p.onLogout} />
+          <SettingsItem
+            icon={<Trash2 size={18} color={colors.lost} />}
+            tint={withAlpha(colors.lost, 0.1)}
+            label={p.deletingAccount ? "Excluindo conta..." : "Excluir conta"}
+            onPress={p.onDeleteAccount}
+            disabled={p.deletingAccount}
+            last
+          />
         </View>
+        {p.accountError ? (
+          <Text accessibilityRole="alert" className="text-center font-ui-semibold text-sm text-lost-deep">
+            {p.accountError}
+          </Text>
+        ) : null}
 
         <View className="flex-row items-center justify-center gap-1.5 py-2">
           <Text className="font-sans text-xs text-muted-foreground">Miaucha v1.0.0 · Feito com</Text>
@@ -134,11 +151,13 @@ export function ProfileView(p: Props) {
   );
 }
 
-function SettingsItem({ icon, tint, label, onPress, last }: { icon: ReactNode; tint: string; label: string; onPress: () => void; last?: boolean }) {
+function SettingsItem({ icon, tint, label, onPress, disabled, last }: { icon: ReactNode; tint: string; label: string; onPress: () => void; disabled?: boolean; last?: boolean }) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityState={{ disabled: !!disabled }}
+      disabled={disabled}
       onPress={onPress}
       className={last ? "flex-row items-center gap-3 px-4 active:bg-muted" : "flex-row items-center gap-3 border-b border-border px-4 active:bg-muted"}
       style={{ minHeight: 60 }}

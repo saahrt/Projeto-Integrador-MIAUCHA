@@ -110,12 +110,17 @@ export function withDemoGoogle(real: AppClients, { isDev, swap }: { isDev: boole
         const demo = createMockClients();
         const user = await demo.auth.loginWithGoogle();
         const leave = demo.auth.logout;
+        const remove = demo.auth.deleteAccount;
         swap({
           ...demo,
           auth: {
             ...demo.auth,
             async logout() {
               await leave();
+              swap(wrapped);
+            },
+            async deleteAccount() {
+              await remove();
               swap(wrapped);
             },
           },

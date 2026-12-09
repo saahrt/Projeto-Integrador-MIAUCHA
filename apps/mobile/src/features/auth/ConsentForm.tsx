@@ -38,7 +38,7 @@ export function ConsentForm({ onAccept, onOpenPolicy }: Props) {
         label="Autorizo o uso da minha localização aproximada (cerca de 1 km) para receber alertas de pets perto de mim"
       />
       <Text className="ml-9 font-sans text-xs leading-4 text-muted-foreground">
-        Nunca guardamos seu trajeto. Você pode mudar isso ou excluir sua conta a qualquer momento no Perfil.
+        Nunca guardamos seu trajeto. Você pode tirar a permissão nas configurações do celular ou excluir sua conta no Perfil, quando quiser.
       </Text>
       <PrimaryButton
         title="Continuar"

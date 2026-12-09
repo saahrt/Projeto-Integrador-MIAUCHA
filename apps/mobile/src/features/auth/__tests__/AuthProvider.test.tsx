@@ -107,6 +107,24 @@ describe("AuthProvider", () => {
     expect(result.current.error).toBe("Aguarde um minuto para pedir outro código");
   });
 
+  it("excluir a conta: deu certo → sai; falhou → continua na conta, com o erro", async () => {
+    const client = createMockAuthClient();
+    const { result } = await setup(client);
+    await settle(result.current.login({ email: "ana@exemplo.com", password: "segura123" }));
+
+    const remove = jest.spyOn(client, "deleteAccount").mockRejectedValueOnce(new Error("Tente de novo em instantes."));
+    let ok: boolean | undefined;
+    await settle(result.current.deleteAccount().then((r) => void (ok = r)));
+    expect(ok).toBe(false);
+    expect(result.current.error).toBe("Tente de novo em instantes.");
+    expect(result.current.state).toMatchObject({ status: "signedIn" });
+
+    await settle(result.current.deleteAccount().then((r) => void (ok = r)));
+    expect(ok).toBe(true);
+    expect(remove).toHaveBeenCalledTimes(2);
+    expect(result.current.state).toEqual({ status: "signedOut" });
+  });
+
   it("useAuth fora do provider avisa o erro", async () => {
     jest.spyOn(console, "error").mockImplementation(() => {});
     await expect(renderHook(() => useAuth())).rejects.toThrow("useAuth precisa estar dentro de <AuthProvider>");

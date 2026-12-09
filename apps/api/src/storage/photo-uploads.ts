@@ -20,7 +20,7 @@ const EXTENSIONS: Record<string, string> = { "image/jpeg": "jpg", "image/png": "
 export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Chave que a URL de upload assinada aponta; a foto só vai para a chave final depois de conferida. */
-const pendingKey = (objectKey: string) => `pending/${objectKey}`;
+export const pendingKey = (objectKey: string) => `pending/${objectKey}`;
 
 /**
  * Onde ficam as fotos de um tipo de registro (pet, ocorrência). Os nomes de tabela e coluna são

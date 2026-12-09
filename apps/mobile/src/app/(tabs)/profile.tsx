@@ -3,19 +3,22 @@ import { router, useFocusEffect } from "expo-router";
 import type { MyPet, PublicOccurrence } from "@miaucha/shared";
 import { useAlerts } from "@/features/alerts";
 import { useAuth } from "@/features/auth";
+import { mapCache } from "@/features/map";
 import { useOccurrencesClient } from "@/features/occurrences";
 import { usePetsClient } from "@/features/pets";
 import { ProfileView, useProfileClient, type MyProfile } from "@/features/profile";
+import { showAlert } from "@/lib/dialog";
 
 const message = (e: unknown, fallback: string) => (e instanceof Error ? e.message : fallback);
 
 export default function ProfileTab() {
-  const { state, logout } = useAuth();
+  const { state, logout, deleteAccount, error } = useAuth();
   const petsClient = usePetsClient();
   const occurrencesClient = useOccurrencesClient();
   const profileClient = useProfileClient();
   const alerts = useAlerts();
   const [profile, setProfile] = useState<MyProfile | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const [pets, setPets] = useState<MyPet[] | null>(null);
   const [petsError, setPetsError] = useState<string>();
   const [occurrences, setOccurrences] = useState<PublicOccurrence[] | null>(null);
@@ -51,6 +54,25 @@ export default function ProfileTab() {
     await logout();
   }
 
+  function confirmDeleteAccount() {
+    showAlert(
+      "Excluir sua conta?",
+      "Seus pets, ocorrências, fotos e conversas serão apagados para sempre, inclusive para quem conversou com você. Não dá para desfazer.",
+      [
+        { text: "Cancelar", style: "cancel" },
+        {
+          text: "Excluir conta",
+          style: "destructive",
+          onPress: async () => {
+            setDeleting(true);
+            if (await deleteAccount()) await mapCache.clear();
+            setDeleting(false);
+          },
+        },
+      ],
+    );
+  }
+
   return (
     <ProfileView
       name={state.status === "signedIn" ? state.user.name : ""}
@@ -66,6 +88,9 @@ export default function ProfileTab() {
       onOpenPrivacy={() => router.push("/privacy")}
       onOpenHelp={() => router.push("/help")}
       onLogout={() => void signOut()}
+      onDeleteAccount={confirmDeleteAccount}
+      deletingAccount={deleting}
+      accountError={error}
     />
   );
 }
