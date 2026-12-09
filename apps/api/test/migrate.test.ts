@@ -36,6 +36,7 @@ describe("runMigrations", () => {
       "011_login_attempts.sql",
       "012_keep_chat_reports.sql",
       "013_pet_services.sql",
+      "014_abuse_reports.sql",
     ]);
   });
 

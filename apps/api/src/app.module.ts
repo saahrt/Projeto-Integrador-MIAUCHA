@@ -2,6 +2,7 @@ import { type DynamicModule, type INestApplication, Inject, Module, type OnAppli
 import { JwtModule } from "@nestjs/jwt";
 import { ThrottlerModule } from "@nestjs/throttler";
 import { Pool } from "pg";
+import { AbuseController } from "./abuse/abuse.controller";
 import { InProcessAlertQueue } from "./alerts/alert-queue";
 import { AlertsController } from "./alerts/alerts.controller";
 import { AlertsService } from "./alerts/alerts.service";
@@ -46,7 +47,7 @@ export class AppModule implements OnApplicationShutdown {
           errorMessage: "Muitas tentativas. Espere um pouco e tente de novo.",
         }),
       ],
-      controllers: [HealthController, AuthController, MeController, PetsController, OccurrencesController, ChatController, AlertsController, ServicesController],
+      controllers: [HealthController, AuthController, MeController, PetsController, OccurrencesController, ChatController, AlertsController, ServicesController, AbuseController],
       providers: [
         AuthService,
         AccessTokenGuard,

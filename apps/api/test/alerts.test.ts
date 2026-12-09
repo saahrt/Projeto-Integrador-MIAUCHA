@@ -98,7 +98,9 @@ describe("PUT /me/location (AL-06)", () => {
       `select table_name, column_name from information_schema.columns
         where table_schema = 'public' and udt_name in ('geography', 'geometry') order by 1, 2`,
     );
+    // A denúncia de maus-tratos guarda o local do fato (marcado pela pessoa), nunca exposto pela API: ver abuse-reports.test.ts.
     expect(geoColumns).toEqual([
+      { table_name: "abuse_reports", column_name: "location" },
       { table_name: "chat_messages", column_name: "location" },
       { table_name: "occurrences", column_name: "location" },
       { table_name: "occurrences", column_name: "public_location" },
