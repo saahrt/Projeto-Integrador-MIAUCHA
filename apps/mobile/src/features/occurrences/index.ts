@@ -1,4 +1,5 @@
 export * from "./directions";
+export * from "./share";
 export * from "./HomeScreen";
 export * from "./OccurrenceDetails";
 export * from "./OccurrenceForm";

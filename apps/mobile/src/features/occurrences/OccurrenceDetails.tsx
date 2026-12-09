@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { CheckCircle2, ChevronLeft, Clock, Eye, MapPin, Pencil, MessageCircle, Navigation, Palette, PawPrint, UserRound } from "lucide-react-native";
+import { CheckCircle2, ChevronLeft, Clock, Eye, MapPin, Pencil, MessageCircle, Navigation, Palette, PawPrint, Share2, UserRound } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, elevation, speciesLabel, formatTimeAgo, occurrenceStyle, withAlpha, type LatLng, type PublicOccurrence } from "@miaucha/shared";
 import { Card, IconButton, PhotoCarousel, PrimaryButton, SectionLabel, SpeciesIcon, StatusBadge } from "@/components";
@@ -23,6 +23,8 @@ type Props = {
   onChat: () => void;
   /** Abre a edição (só o autor, enquanto aberta). */
   onEdit?: () => void;
+  /** Divulga a ocorrência pela janela de compartilhar do aparelho. */
+  onShare: () => void;
   /** "Vi este pet": registrar um avistamento ligado a este pet perdido (o tutor é avisado). */
   onReportSighting?: () => void;
   chatLoading?: boolean;
@@ -55,6 +57,7 @@ export function OccurrenceDetails({
   resolving,
   resolveError,
   onChat,
+  onShare,
   onReportSighting,
   onEdit,
   chatLoading,
@@ -163,6 +166,10 @@ export function OccurrenceDetails({
               icon={<Eye size={18} color={colors.foreground} />}
             />
           ) : null}
+
+          {resolved ? null : (
+            <PrimaryButton title="Compartilhar" variant="outline" onPress={onShare} icon={<Share2 size={16} color={colors.foreground} />} />
+          )}
 
           {o.isMine && !resolved && onEdit ? (
             <PrimaryButton title="Editar" variant="outline" onPress={onEdit} icon={<Pencil size={16} color={colors.foreground} />} />
