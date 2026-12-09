@@ -3,7 +3,7 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import { Bell, ChevronRight, Heart, HelpCircle, LogOut, MapPin, ShieldCheck, Trash2 } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, elevation, speciesLabel, formatTimeAgo, withAlpha, type MyPet, type PublicOccurrence } from "@miaucha/shared";
-import { Card, SpeciesIcon, StatusBadge } from "@/components";
+import { Card, SpeciesIcon, StatusBadge, StatusBarScrim } from "@/components";
 import { MyPetsCard } from "@/features/pets/MyPetsCard";
 import type { MyProfile } from "./profileClient";
 import { centered, READING_MAX_WIDTH } from "@/lib/layout";
@@ -40,6 +40,8 @@ export function ProfileView(p: Props) {
   ];
 
   return (
+    <View className="flex-1 bg-background">
+    <StatusBarScrim />
     <ScrollView className="flex-1 bg-background" contentContainerStyle={{ paddingBottom: 24 }}>
       <View testID="profile-header" className="items-center gap-3 px-5 pb-8" style={{ paddingTop: insets.top + 24, backgroundColor: colors.brand }}>
         <View className="h-24 w-24 items-center justify-center rounded-3xl" style={{ backgroundColor: withAlpha(colors.white, 0.2) }}>
@@ -148,6 +150,7 @@ export function ProfileView(p: Props) {
         </View>
       </View>
     </ScrollView>
+    </View>
   );
 }
 

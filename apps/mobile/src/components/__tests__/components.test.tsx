@@ -14,6 +14,7 @@ import { TabHeader } from "../TabHeader";
 import { SideNav } from "../SideNav";
 import { Centered } from "../Centered";
 import { FilterChips } from "../FilterChips";
+import { StatusBarScrim } from "../StatusBarScrim";
 
 describe("StatusBadge (MP-01)", () => {
   it.each([
@@ -380,5 +381,12 @@ describe("StatusBadge (acabamento)", () => {
     );
     expect(screen.getAllByTestId("status-pulse")).toHaveLength(1);
     expect(screen.getAllByTestId("status-dot")).toHaveLength(2);
+  });
+});
+
+describe("StatusBarScrim (telas que rolam por baixo da barra de status)", () => {
+  it("faixa fixa da cor da marca, da altura da barra de status, por cima do conteúdo", async () => {
+    await render(<StatusBarScrim />);
+    expect(screen.getByTestId("status-bar-scrim")).toHaveStyle({ position: "absolute", top: 0, left: 0, right: 0, backgroundColor: colors.brand });
   });
 });

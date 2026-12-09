@@ -36,6 +36,12 @@ function setup({
 }
 
 describe("HomeScreen (aba Início)", () => {
+  it("ao rolar, o conteúdo não passa por cima da hora e da bateria (faixa fixa na barra de status)", async () => {
+    const { props } = setup();
+    await render(<HomeScreen {...props} />);
+    expect(screen.getByTestId("status-bar-scrim")).toBeOnTheScreen();
+  });
+
   it("atalho para denunciar maus-tratos", async () => {
     const { props } = setup();
     const onReportAbuse = jest.fn();

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { RefreshControl, ScrollView, Text, View } from "react-native";
 import { ChevronRight, CloudOff, Map as MapIcon, Plus, Radar, SearchX, Store, ShieldAlert } from "lucide-react-native";
 import { SEARCH_RADIUS_OPTIONS_KM, colors, elevation, type PublicOccurrence } from "@miaucha/shared";
-import { EmptyState, FilterChips, PetCard, Skeleton, TabHeader, PressableBox } from "@/components";
+import { EmptyState, FilterChips, PetCard, Skeleton, StatusBarScrim, TabHeader, PressableBox } from "@/components";
 import type { GetLocation, LocationResult } from "@/features/location/currentLocation";
 import { LocationProblem } from "@/features/location/LocationProblem";
 import type { OccurrencesClient } from "./occurrencesClient";
@@ -170,6 +170,7 @@ export function HomeScreen({ userName, getLocation, client, onOpen, onRegister, 
           )}
         </View>
       </ScrollView>
+      <StatusBarScrim />
 
       {/* A ação da tela: a única peça sólida na cor da marca que fica sempre à vista. */}
       <PressableBox

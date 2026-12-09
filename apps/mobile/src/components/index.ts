@@ -18,3 +18,4 @@ export * from "./PhotoCarousel";
 export * from "./SideNav";
 export * from "./Centered";
 export * from "./PressableBox";
+export * from "./StatusBarScrim";

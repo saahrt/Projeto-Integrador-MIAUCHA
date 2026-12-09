@@ -14,8 +14,8 @@ function api(overrides: Partial<LocationApi> = {}): LocationApi & { calls: strin
       calls.push(`current:${options.accuracy}`);
       return position(-23.56, -46.65);
     },
-    getLastKnownPositionAsync: async () => {
-      calls.push("lastKnown");
+    getLastKnownPositionAsync: async (options) => {
+      calls.push(`lastKnown:${options.maxAge}`);
       return null;
     },
     ...overrides,
@@ -26,7 +26,49 @@ describe("createLocationProvider", () => {
   it("pede só a permissão de primeiro plano e devolve a posição atual", async () => {
     const fake = api();
     expect(await createLocationProvider(fake)()).toEqual({ status: "ok", coords: { lat: -23.56, lng: -46.65 } });
-    expect(fake.calls).toEqual(["permission", "current:3"]); // 3 = Accuracy.Balanced
+    // Sem posição recente no sistema: lê o GPS (3 = Accuracy.Balanced).
+    expect(fake.calls).toEqual(["permission", "lastKnown:120000", "current:3"]);
+  });
+
+  it("posição recente do sistema (até 2 min): devolve na hora, sem esperar o GPS", async () => {
+    const fake = api({ getLastKnownPositionAsync: async () => position(5, 6) });
+    expect(await createLocationProvider(fake)()).toEqual({ status: "ok", coords: { lat: 5, lng: 6 } });
+    expect(fake.calls).toEqual(["permission"]);
+  });
+
+  it("outra tela em até 1 min reaproveita a posição (só confere a permissão)", async () => {
+    let now = 1_000_000;
+    const fake = api();
+    const get = createLocationProvider(fake, { now: () => now });
+    await get();
+    fake.calls.length = 0;
+    now += 59_000;
+    expect(await get()).toEqual({ status: "ok", coords: { lat: -23.56, lng: -46.65 } });
+    expect(fake.calls).toEqual(["permission"]);
+    now += 2_000;
+    await get();
+    expect(fake.calls).toContain("current:3");
+  });
+
+  it("permissão retirada depois: não devolve a posição guardada", async () => {
+    let granted = true;
+    const fake = api({ requestForegroundPermissionsAsync: async () => ({ granted, canAskAgain: true }) });
+    const get = createLocationProvider(fake);
+    await get();
+    granted = false;
+    expect(await get()).toEqual({ status: "denied", canAskAgain: true });
+  });
+
+  it("espera o GPS por no máximo 8 s por padrão", async () => {
+    jest.useFakeTimers();
+    try {
+      const fake = api({ getCurrentPositionAsync: () => new Promise(() => {}) });
+      const result = createLocationProvider(fake)();
+      await jest.advanceTimersByTimeAsync(8000);
+      expect(await result).toEqual({ status: "unavailable" });
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it("permissão negada → denied, dizendo se ainda dá para pedir de novo, sem buscar a posição", async () => {
