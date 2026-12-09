@@ -8,6 +8,7 @@ import { createHttpOccurrencesClient, createMockOccurrencesClient, type Occurren
 import { createFileUploader } from "@/features/pets/fileUploader";
 import { createHttpPetsClient, createMockPetsClient, type PetsClient } from "@/features/pets/petsClient";
 import { createHttpProfileClient, createMockProfileClient, type ProfileClient } from "@/features/profile/profileClient";
+import { createHttpServicesClient, createMockServicesClient, type ServicesClient } from "@/features/services/servicesClient";
 import type { AuthClient } from "./AuthProvider";
 import { createApiSession } from "./apiSession";
 import { createNativeGoogleSignIn } from "./googleNative";
@@ -68,6 +69,7 @@ export type AppClients = {
   occurrences: OccurrencesClient;
   alerts: AlertsClient;
   profile: ProfileClient;
+  services: ServicesClient;
   chat: ChatClient;
   chatRealtime: ChatRealtime;
   /** Clientes falsos em memória (dados de exemplo): a tela mostra o aviso de demonstração. */
@@ -86,6 +88,7 @@ export function createMockClients(): AppClients {
     occurrences,
     alerts: createMockAlertsClient(),
     profile: createMockProfileClient({ pets, occurrences }),
+    services: createMockServicesClient(),
     chat: createMockChatClient(),
     chatRealtime: createLocalChatRealtime(),
     demo: true,
@@ -158,6 +161,7 @@ export function createClients(): AppClients {
     occurrences: createHttpOccurrencesClient({ session, upload }),
     alerts: createHttpAlertsClient({ session }),
     profile: createHttpProfileClient({ session }),
+    services: createHttpServicesClient({ session }),
     chat: createHttpChatClient({ session, upload }),
     chatRealtime: createChatRealtime({ url: apiUrl!, session, connect: socketIoFactory }),
     demo: false,

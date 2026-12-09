@@ -28,6 +28,8 @@ import { OccurrencesService } from "./occurrences/occurrences.service";
 import { PetsController } from "./pets/pets.controller";
 import { PetsService } from "./pets/pets.service";
 import { S3PhotoStorage } from "./storage/s3-photo-storage";
+import { ServicesController } from "./services/services.controller";
+import { ServicesService } from "./services/services.service";
 import { ALERT_QUEUE, APP_CONFIG, GOOGLE_VERIFIER, MAILER, PG_POOL, PHOTO_STORAGE, PUSH_SENDER } from "./tokens";
 
 @Module({})
@@ -44,13 +46,14 @@ export class AppModule implements OnApplicationShutdown {
           errorMessage: "Muitas tentativas. Espere um pouco e tente de novo.",
         }),
       ],
-      controllers: [HealthController, AuthController, MeController, PetsController, OccurrencesController, ChatController, AlertsController],
+      controllers: [HealthController, AuthController, MeController, PetsController, OccurrencesController, ChatController, AlertsController, ServicesController],
       providers: [
         AuthService,
         AccessTokenGuard,
         AccountService,
         PetsService,
         OccurrencesService,
+        ServicesService,
         ChatService,
         ChatGateway,
         ChatThrottlerGuard,

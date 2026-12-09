@@ -311,6 +311,17 @@ describe("TabHeader", () => {
   });
 });
 
+describe("TabHeader com voltar (telas abertas a partir de uma aba)", () => {
+  it("mostra o botão Voltar só quando recebe onBack", async () => {
+    const onBack = jest.fn();
+    const view = await render(<TabHeader title="Serviços pet" onBack={onBack} />);
+    await fireEvent.press(screen.getByRole("button", { name: "Voltar" }));
+    expect(onBack).toHaveBeenCalled();
+    await view.rerender(<TabHeader title="Alertas" />);
+    expect(screen.queryByRole("button", { name: "Voltar" })).toBeNull();
+  });
+});
+
 describe("BottomNav (acabamento)", () => {
   it("rótulos com pelo menos 12 px; a aba ativa fica na cor da marca", async () => {
     await render(<BottomNav active="map" onNavigate={() => {}} />);
