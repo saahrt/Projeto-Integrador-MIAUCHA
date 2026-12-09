@@ -84,6 +84,16 @@ export class AppModule implements OnApplicationShutdown {
 /** Configuração comum ao main.ts e aos testes. */
 export function configureApp<T extends INestApplication>(app: T, config?: Pick<AppConfig, "trustProxy" | "corsOrigins">): T {
   app.enableShutdownHooks();
+  const express = app.getHttpAdapter().getInstance();
+  // Não anuncia o framework, e cabeçalhos básicos de proteção em toda resposta (a API só fala JSON por HTTPS).
+  express.disable("x-powered-by");
+  express.use((_req: unknown, res: { setHeader(name: string, value: string): void }, next: () => void) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("X-Frame-Options", "DENY");
+    res.setHeader("Referrer-Policy", "no-referrer");
+    res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+    next();
+  });
   // App web (navegador): só as origens listadas em CORS_ORIGINS. O login é por token no cabeçalho, sem cookies.
   if (config?.corsOrigins.length) app.enableCors({ origin: config.corsOrigins });
   // Atrás de proxy (Render), o IP do cliente vem no X-Forwarded-For; sem isso o rate limit veria só o IP do proxy.
