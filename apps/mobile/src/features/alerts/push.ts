@@ -80,7 +80,13 @@ export async function registerForPush({
   return { kind: "registered", token };
 }
 
+/** Erros de conexão vêm do sistema em inglês e técnicos ("Unable to resolve host"): viram uma frase simples. */
+const NETWORK_ERROR = /UnknownHost|resolve host|Network request failed|fetch failed|SocketTimeout|timeout|ECONNREFUSED|ENOTFOUND/i;
+
 export function pushStatusMessage(status: PushStatus): string {
+  if (status.kind === "error" && NETWORK_ERROR.test(status.detail)) {
+    return "Sem conexão com a internet: as notificações serão ativadas quando a conexão voltar. Os alertas continuam aparecendo na aba Alertas.";
+  }
   switch (status.kind) {
     case "registered":
       return "Notificações ativas neste aparelho.";
