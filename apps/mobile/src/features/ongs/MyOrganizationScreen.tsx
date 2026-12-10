@@ -9,7 +9,8 @@ import { ChoiceChips } from "./ChoiceChips";
 type Props = {
   organization: Organization | null;
   posts: OngPost[];
-  onSave: (input: OrganizationInput) => Promise<void>;
+  /** Resolve true se salvou; false mantém o formulário aberto (o erro vem por `error`). */
+  onSave: (input: OrganizationInput) => Promise<boolean>;
   onNewPost: () => void;
   onDeletePost: (id: string) => void;
   onBack: () => void;
@@ -31,8 +32,7 @@ export function MyOrganizationScreen({ organization, posts, onSave, onNewPost, o
             saving={saving}
             error={error}
             onSubmit={async (input) => {
-              await onSave(input);
-              setEditing(false);
+              if (await onSave(input)) setEditing(false);
             }}
           />
         ) : (
