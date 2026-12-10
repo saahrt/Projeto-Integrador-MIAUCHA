@@ -38,9 +38,10 @@ export default function MyOrganization() {
     try {
       const organization = await client.saveOrganization(input);
       setState((s) => (s.status === "ready" ? { ...s, organization } : { status: "ready", organization, posts: [] }));
+      return true;
     } catch (e) {
       setError(e instanceof Error ? e.message : "Não foi possível salvar");
-      throw e;
+      return false;
     } finally {
       setSaving(false);
     }

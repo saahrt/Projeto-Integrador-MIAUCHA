@@ -133,7 +133,7 @@ describe("OngsScreen (mural de ONGs e adoção)", () => {
 
 describe("MyOrganizationScreen", () => {
   it("sem organização: formulário avisa que os dados ficam públicos e salva", async () => {
-    const onSave = jest.fn(async () => {});
+    const onSave = jest.fn(async () => true);
     await render(<MyOrganizationScreen organization={null} posts={[]} onSave={onSave} onNewPost={jest.fn()} onDeletePost={jest.fn()} onBack={jest.fn()} />);
     expect(screen.getByText(/aparecem para todos/)).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByLabelText("Nome da organização"), "Patinhas Unidas");
@@ -142,6 +142,17 @@ describe("MyOrganizationScreen", () => {
     await fireEvent.changeText(screen.getByLabelText("Telefone ou WhatsApp"), "(24) 99999-0000");
     await fireEvent.press(screen.getByRole("button", { name: "Salvar organização" }));
     expect(onSave).toHaveBeenCalledWith({ name: "Patinhas Unidas", kind: "shelter", city: "Barra Mansa", phone: "(24) 99999-0000", link: "" });
+  });
+
+  it("se salvar falha, continua editando (sem perder o que foi digitado)", async () => {
+    const onSave = jest.fn(async () => false);
+    await render(<MyOrganizationScreen organization={org} posts={[]} onSave={onSave} onNewPost={jest.fn()} onDeletePost={jest.fn()} onBack={jest.fn()} error="Sem conexão" />);
+    await fireEvent.press(screen.getByRole("button", { name: "Editar dados" }));
+    await fireEvent.changeText(screen.getByLabelText("Cidade"), "Volta Redonda");
+    await fireEvent.press(screen.getByRole("button", { name: "Salvar organização" }));
+    expect(onSave).toHaveBeenCalled();
+    expect(screen.getByLabelText("Cidade").props.value).toBe("Volta Redonda");
+    expect(screen.getByText("Sem conexão")).toBeOnTheScreen();
   });
 
   it("com organização: nova publicação e apagar as próprias", async () => {
