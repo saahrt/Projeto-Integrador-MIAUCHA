@@ -1,4 +1,4 @@
-import { notificationTarget, pushAvailability, pushStatusMessage, registerForPush, type NotificationsApi, type PushEnvironment } from "../push";
+import { notificationPresentation, notificationTarget, pushAvailability, pushStatusMessage, registerForPush, type NotificationsApi, type PushEnvironment } from "../push";
 
 const devBuild: PushEnvironment = { os: "android", isExpoGo: false, projectId: "proj-123" };
 
@@ -153,5 +153,19 @@ describe("notificationTarget (AL-08)", () => {
     expect(notificationTarget({})).toBeNull();
     expect(notificationTarget({ occurrenceId: 42 })).toBeNull();
     expect(notificationTarget({ occurrenceId: "" })).toBeNull();
+  });
+});
+
+describe("notificationPresentation (notificação com o app aberto)", () => {
+  const shown = { shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false };
+
+  it("mostra alertas e mensagens de outras conversas", () => {
+    expect(notificationPresentation({ occurrenceId: "o1" }, "c1")).toEqual(shown);
+    expect(notificationPresentation({ conversationId: "c2" }, "c1")).toEqual(shown);
+    expect(notificationPresentation({ conversationId: "c2" }, null)).toEqual(shown);
+  });
+
+  it("esconde a mensagem da conversa que já está na tela", () => {
+    expect(notificationPresentation({ conversationId: "c1" }, "c1")).toEqual({ shouldShowBanner: false, shouldShowList: false, shouldPlaySound: false, shouldSetBadge: false });
   });
 });
