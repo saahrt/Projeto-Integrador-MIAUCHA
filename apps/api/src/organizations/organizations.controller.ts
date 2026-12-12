@@ -22,6 +22,12 @@ export class OrganizationsController {
     return this.orgs.save(userId, { name: str(body, "name"), kind: str(body, "kind"), city: str(body, "city"), phone: str(body, "phone"), link: str(body, "link") });
   }
 
+  @Delete("me/organization")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async removeOrganization(@CurrentUserId() userId: string): Promise<void> {
+    await this.orgs.remove(userId);
+  }
+
   @Get("me/organization/posts")
   @SkipThrottle()
   listMine(@CurrentUserId() userId: string) {
