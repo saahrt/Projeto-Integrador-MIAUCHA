@@ -12,6 +12,7 @@ import type { ChatRealtime } from "./chatRealtime";
 import { applyCatchUp, applyRead, catchUpMessages, mergeMessages, newestCreatedAt, sendsOnKey } from "./chatState";
 import { ConversationOptions } from "./ConversationOptions";
 import { MessageBubble } from "./MessageBubble";
+import { openConversation } from "./openConversation";
 import { centered, READING_MAX_WIDTH } from "@/lib/layout";
 
 type Props = {
@@ -67,6 +68,12 @@ export function ConversationScreen({ conversationId, client, realtime, onBack, o
       if (active.current) setLoadError(message(e, "Não foi possível abrir a conversa"));
     }
   }, [client, conversationId, markRead]);
+
+  // Enquanto esta conversa está na tela, o push das mensagens dela não aparece (ver openConversation).
+  useEffect(() => {
+    openConversation.set(conversationId);
+    return () => openConversation.clear(conversationId);
+  }, [conversationId]);
 
   useEffect(() => {
     active.current = true;

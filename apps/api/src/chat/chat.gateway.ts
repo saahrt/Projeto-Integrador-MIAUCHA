@@ -1,4 +1,3 @@
-import { Logger } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import { type OnGatewayInit, WebSocketGateway, WebSocketServer } from "@nestjs/websockets";
 import type { ChatConversation, ChatMessage } from "@miaucha/shared";
@@ -19,12 +18,11 @@ const room = (userId: string) => `user:${userId}`;
  * Socket.IO no namespace `/chat` (CH-03). Autentica pelo access token no handshake (`auth: { token }`);
  * cada socket entra na sala do seu usuário. O socket cai quando o token expira, e o app reconecta com
  * o token renovado. Com mais de uma instância, o adapter do Redis (`redis-io-adapter.ts`) faz as salas
- * e o `isOnline` valerem entre elas.
+ * valerem entre elas.
  */
 @WebSocketGateway({ namespace: "chat" })
 export class ChatGateway implements OnGatewayInit {
   @WebSocketServer() private server!: Namespace;
-  private readonly logger = new Logger(ChatGateway.name);
 
   constructor(private readonly jwt: JwtService) {}
 
@@ -53,16 +51,5 @@ export class ChatGateway implements OnGatewayInit {
 
   emitTo<E extends keyof ChatServerEvents>(userId: string, event: E, payload: ChatServerEvents[E]) {
     this.server.to(room(userId)).emit(event, payload);
-  }
-
-  /** Se o usuário tem algum socket conectado (em qualquer instância, com o adapter do Redis). */
-  async isOnline(userId: string): Promise<boolean> {
-    try {
-      return (await this.server.in(room(userId)).fetchSockets()).length > 0;
-    } catch (error) {
-      // Sem resposta das outras instâncias: melhor um push a mais do que uma mensagem sem aviso.
-      this.logger.warn(`Não foi possível ver quem está conectado: ${String(error)}`);
-      return false;
-    }
   }
 }

@@ -6,8 +6,7 @@ import type { Server, ServerOptions } from "socket.io";
 
 /**
  * Adapter do Socket.IO com Redis pub/sub (CH-03 com várias instâncias da API): um evento emitido numa
- * instância chega aos sockets conectados nas outras, e o `fetchSockets` (usado para decidir o push)
- * enxerga todas. Com uma instância só, não é necessário: só é ligado quando existe `REDIS_URL`.
+ * instância chega aos sockets conectados nas outras. Com uma instância só, não é necessário: só é ligado quando existe `REDIS_URL`.
  */
 export class RedisIoAdapter extends IoAdapter {
   private adapterConstructor?: ReturnType<typeof createAdapter>;

@@ -286,14 +286,17 @@ export class ChatService {
     return this.toMessage(rows[0]);
   }
 
-  /** Socket para os dois (cada um com `mine` do seu ponto de vista) e push se o destinatário estiver offline (CH-04). */
+  /**
+   * Socket para os dois (cada um com `mine` do seu ponto de vista) e push para o destinatário (CH-04).
+   * O push vai mesmo com o socket conectado: o app mantém o socket em segundo plano e em outras telas,
+   * e é ele quem esconde a notificação quando a conversa já está aberta.
+   */
   private async deliver(member: Membership, senderId: string, forSender: ChatMessage) {
     const forRecipient: ChatMessage = { ...forSender, mine: false };
     this.gateway.emitTo(senderId, "message:new", { conversationId: member.id, message: forSender });
     this.gateway.emitTo(member.otherId, "message:new", { conversationId: member.id, message: forRecipient });
 
     try {
-      if (await this.gateway.isOnline(member.otherId)) return;
       const { rows } = await this.pool.query<{ pseudonym: string }>("select pseudonym from users where id = $1", [senderId]);
       await this.push.send({
         userId: member.otherId,
