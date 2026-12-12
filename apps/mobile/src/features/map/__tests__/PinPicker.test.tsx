@@ -80,8 +80,11 @@ describe("PinPicker: mapa em tela cheia com o pino fixo no centro", () => {
     expect(initialRegion("pin-picker-full-map").longitude).toBeCloseTo(-46.63);
     expect(screen.getByTestId("pin-picker-center-pin")).toBeOnTheScreen();
     expect(screen.getByText("Mova o mapa até o pino ficar no local certo.")).toBeOnTheScreen();
+    // Topo compacto: "Cancelar" é um botão só com ícone (o de texto esticava e empurrava o título).
+    expect(screen.queryByText("Cancelar")).toBeNull();
+    expect(screen.getByText("Escolha o local")).toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByText("Cancelar"));
+    await fireEvent.press(screen.getByLabelText("Cancelar"));
     expect(screen.queryByTestId("pin-picker-full-map")).toBeNull();
     await fireEvent.press(screen.getByText("Ajustar no mapa"));
     expect(screen.getByTestId("pin-picker-full-map")).toBeOnTheScreen();
@@ -102,7 +105,7 @@ describe("PinPicker: mapa em tela cheia com o pino fixo no centro", () => {
       "regionDidChange",
       mapEvents.region({ latitude: -23.6, longitude: -46.7, latitudeDelta: 0.005, longitudeDelta: 0.005 }),
     );
-    await fireEvent.press(screen.getByText("Cancelar"));
+    await fireEvent.press(screen.getByLabelText("Cancelar"));
     expect(onChange).not.toHaveBeenCalled();
   });
 
