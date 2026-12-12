@@ -3,7 +3,7 @@ import { encodeGeohash, type OngPost } from "@miaucha/shared";
 import { createApiSession, type FetchLike } from "@/features/auth/apiSession";
 import type { SessionStorage, StoredSession } from "@/features/auth/sessionStorage";
 import type { LocationResult } from "@/features/location/currentLocation";
-import { mapEvents } from "@/test-utils/maplibreMock";
+import { pickOnMap } from "@/test-utils/pinPicker";
 import { MyOrganizationScreen } from "../MyOrganizationScreen";
 import { OngPostForm } from "../OngPostForm";
 import { OngsScreen } from "../OngsScreen";
@@ -191,7 +191,7 @@ describe("OngPostForm", () => {
     await fireEvent.changeText(screen.getByLabelText("Descrição"), "Na praça central, com vacinação.");
     await fireEvent.changeText(screen.getByLabelText("Data (dd/mm/aaaa)"), "20/12/2099");
     await fireEvent.changeText(screen.getByLabelText("Hora (hh:mm)"), "14:00");
-    await fireEvent.press(screen.getByTestId("pin-picker-map"), mapEvents.at(-22.55, -44.18));
+    await pickOnMap(-22.55, -44.18);
     await fireEvent.press(screen.getByRole("button", { name: "Publicar" }));
     expect(onSubmit).toHaveBeenCalledWith(
       { kind: "event", title: "Feira de adoção", description: "Na praça central, com vacinação.", eventAt: new Date(2099, 11, 20, 14).toISOString(), lat: -22.55, lng: -44.18 },

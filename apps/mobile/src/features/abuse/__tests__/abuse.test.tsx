@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react-native";
 import { createApiSession, type FetchLike } from "@/features/auth/apiSession";
 import type { SessionStorage, StoredSession } from "@/features/auth/sessionStorage";
-import { mapEvents } from "@/test-utils/maplibreMock";
+import { pickOnMap } from "@/test-utils/pinPicker";
 import { AbuseReportScreen } from "../AbuseReportScreen";
 import { createHttpAbuseClient, createMockAbuseClient } from "../abuseClient";
 
@@ -49,7 +49,7 @@ describe("AbuseReportScreen", () => {
     await render(<AbuseReportScreen {...props} />);
     expect(screen.getByText(/não substitui a denúncia aos canais oficiais/)).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByLabelText("O que aconteceu"), "  Cachorro preso sem água há dias  ");
-    await fireEvent.press(screen.getByTestId("pin-picker-map"), mapEvents.at(-22.55, -44.18));
+    await pickOnMap(-22.55, -44.18);
     await fireEvent.press(screen.getByRole("button", { name: "Registrar denúncia" }));
     expect(report).toHaveBeenCalledWith({ description: "Cachorro preso sem água há dias", lat: -22.55, lng: -44.18 });
     expect(await screen.findByText(/Denúncia registrada/)).toBeOnTheScreen();

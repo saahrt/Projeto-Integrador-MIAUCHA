@@ -97,7 +97,7 @@ export function AbuseReportScreen({ client, start, onBack, onCall }: Props) {
               />
               <View>
                 <Text className="mb-1.5 font-ui-semibold text-sm text-foreground">Onde</Text>
-                <PinPicker value={point} onChange={setPoint} hint="Arraste o marcador ou toque no mapa até o local dos maus-tratos." />
+                <PinPicker value={point} onChange={setPoint} hint="Toque no mapa e mova até o pino ficar no local dos maus-tratos." />
                 {errors.location ? <Text className="mt-1 font-ui-semibold text-xs text-lost-deep">{errors.location}</Text> : null}
               </View>
               {serverError ? <Text className="text-center font-ui-semibold text-sm text-lost-deep">{serverError}</Text> : null}

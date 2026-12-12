@@ -72,7 +72,7 @@ export function OngPostForm({ start, onSubmit, onPickPhotos, loading, serverErro
       </View>
       <View>
         <SectionLabel>{kind === "event" ? "Local do evento" : "Onde fica"}</SectionLabel>
-        <PinPicker value={point} onChange={setPoint} hint="Arraste o marcador ou toque no mapa. Este local aparece para todos." />
+        <PinPicker value={point} onChange={setPoint} hint="Toque no mapa e mova até o pino ficar no local. Este local aparece para todos." />
         {errors.location ? <Text className="mt-1 font-ui-semibold text-xs text-lost-deep">{errors.location}</Text> : null}
       </View>
       {serverError ? <Text className="text-center font-ui-semibold text-sm text-lost-deep">{serverError}</Text> : null}

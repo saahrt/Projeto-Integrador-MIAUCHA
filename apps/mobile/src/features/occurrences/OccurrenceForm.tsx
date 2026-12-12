@@ -60,7 +60,7 @@ type LocationMode = "keep" | "current" | "address" | "map";
 
 const MESSAGES = {
   searchFirst: "Procure o endereço para marcar o local",
-  tapMap: "Toque no mapa para marcar o local",
+  tapMap: "Escolha o local no mapa",
   notFound: `Não encontramos esse endereço perto de você (até ${NEARBY_GEOCODE_KM} km). Confira rua, número e cidade.`,
   found: "Endereço encontrado. No mapa aparece uma região aproximada (~150 m).",
 };

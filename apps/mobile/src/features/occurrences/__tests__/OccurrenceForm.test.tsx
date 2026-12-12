@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import type { LocationResult } from "@/features/location/currentLocation";
 import { boundsToRegion } from "@/features/map/region";
-import { mapEvents } from "@/test-utils/maplibreMock";
+import { pickOnMap } from "@/test-utils/pinPicker";
 import type { PickedPhoto } from "@/features/pets/photos";
 import { OccurrenceForm, type OccurrenceFormProps } from "../OccurrenceForm";
 
@@ -288,10 +288,9 @@ describe("OccurrenceForm: local por endereço", () => {
 
 describe("OccurrenceForm: ajustar o ponto no mapa", () => {
   jest.setTimeout(15_000);
-  const drag = (latitude: number, longitude: number) =>
-    fireEvent(screen.getByTestId("pin-picker-marker"), "dragEnd", mapEvents.at(latitude, longitude));
+  const drag = (latitude: number, longitude: number) => pickOnMap(latitude, longitude);
 
-  it("com a localização atual, mostra o pino nela; arrastar muda o ponto enviado", async () => {
+  it("com a localização atual, mostra o pino nela; ajustar no mapa grande muda o ponto enviado", async () => {
     const { onSubmit } = await setup();
     expect(screen.getByTestId("pin-picker-marker").props.lngLat).toEqual([-46.6559, -23.5614]);
     await drag(-23.562, -46.657);
@@ -326,17 +325,16 @@ describe("OccurrenceForm: ajustar o ponto no mapa", () => {
 
 describe("OccurrenceForm: marcar no mapa", () => {
   jest.setTimeout(15_000);
-  const tap = (latitude: number, longitude: number) =>
-    fireEvent.press(screen.getByTestId("pin-picker-map"), mapEvents.at(latitude, longitude));
+  const tap = (latitude: number, longitude: number) => pickOnMap(latitude, longitude);
 
-  it("tocar na rua marca o ponto que vai no alerta", async () => {
+  it("escolher no mapa grande marca o ponto que vai no alerta", async () => {
     const { onSubmit } = await setup();
     await fireEvent.changeText(screen.getByLabelText("Nome do pet"), "Thor");
     await fireEvent.press(screen.getByRole("button", { name: "Marcar no mapa" }));
     expect(screen.queryByTestId("pin-picker-marker")).toBeNull();
 
     await emit();
-    expect(screen.getByText("Toque no mapa para marcar o local")).toBeOnTheScreen();
+    expect(screen.getByText("Escolha o local no mapa")).toBeOnTheScreen();
     expect(onSubmit).not.toHaveBeenCalled();
 
     await tap(-23.5701, -46.6402);
