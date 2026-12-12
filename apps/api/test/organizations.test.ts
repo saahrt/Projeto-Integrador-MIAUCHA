@@ -119,6 +119,22 @@ describe("publicações (/me/organization/posts e /ong-posts)", () => {
     expect(Object.keys(res.body.errors).sort()).toEqual(["description", "eventAt", "location", "title"]);
   });
 
+  it("apagar a organização apaga as publicações e as fotos; a conta continua", async () => {
+    const ana = await user();
+    await ctx.http.delete("/me/organization").set(ana.auth).expect(404);
+    await ana.saveOrg(org).expect(200);
+    const spot = uniqueSpot();
+    const post = (await ana.post({ kind: "adoption", title: "Lua para adoção", description: "Gata calma e castrada.", species: "cat", ...spot }).expect(201)).body as OngPost;
+    const { url } = await ana.addPhoto(post.id);
+    await ctx.http.delete("/me/organization").set(ana.auth).expect(204);
+    await ana.getOrg().expect(404);
+    expect(await ana.feed({ geohash: cell(spot) })).toEqual([]);
+    expect((await fetch(url)).status).toBe(404);
+    await ctx.http.get("/me").set(ana.auth).expect(200);
+    // Pode cadastrar de novo depois.
+    await ana.saveOrg(org).expect(200);
+  });
+
   it("excluir a conta apaga a organização, as publicações e as fotos", async () => {
     const ana = await user();
     await ana.saveOrg(org).expect(200);

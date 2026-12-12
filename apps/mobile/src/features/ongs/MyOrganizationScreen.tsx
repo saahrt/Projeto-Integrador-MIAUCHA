@@ -13,13 +13,15 @@ type Props = {
   onSave: (input: OrganizationInput) => Promise<boolean>;
   onNewPost: () => void;
   onDeletePost: (id: string) => void;
+  /** Pede confirmação e apaga a organização com as publicações. */
+  onDeleteOrganization: () => void;
   onBack: () => void;
   saving?: boolean;
   error?: string;
 };
 
 /** Perfil da organização (público) e as publicações dela. */
-export function MyOrganizationScreen({ organization, posts, onSave, onNewPost, onDeletePost, onBack, saving, error }: Props) {
+export function MyOrganizationScreen({ organization, posts, onSave, onNewPost, onDeletePost, onDeleteOrganization, onBack, saving, error }: Props) {
   const [editing, setEditing] = useState(!organization);
   const show = editing || !organization;
   return (
@@ -46,7 +48,14 @@ export function MyOrganizationScreen({ organization, posts, onSave, onNewPost, o
                 <Text className="font-sans text-sm text-muted-foreground">{`${organizationKindLabel(organization!.kind)} · ${organization!.city}`}</Text>
               </View>
             </View>
-            <PrimaryButton title="Editar dados" size="sm" variant="outline" onPress={() => setEditing(true)} />
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+              <View style={{ flexGrow: 1, flexBasis: 120 }}>
+                <PrimaryButton title="Editar dados" size="sm" variant="outline" onPress={() => setEditing(true)} />
+              </View>
+              <View style={{ flexGrow: 1, flexBasis: 120 }}>
+                <PrimaryButton title="Apagar organização" size="sm" variant="outline" icon={<Trash2 size={14} color={colors.lostDeep} />} onPress={onDeleteOrganization} />
+              </View>
+            </View>
           </View>
         )}
 

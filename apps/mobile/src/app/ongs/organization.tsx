@@ -65,6 +65,24 @@ export default function MyOrganization() {
     ]);
   }
 
+  function confirmDeleteOrganization() {
+    showAlert("Apagar organização?", "O perfil da organização e todas as publicações somem do mural, com as fotos. Sua conta continua.", [
+      { text: "Cancelar", style: "cancel" },
+      {
+        text: "Apagar",
+        style: "destructive",
+        onPress: async () => {
+          try {
+            await client.removeOrganization();
+            setState({ status: "ready", organization: null, posts: [] });
+          } catch (e) {
+            showAlert("Não foi possível apagar", e instanceof Error ? e.message : "Tente de novo.");
+          }
+        },
+      },
+    ]);
+  }
+
   if (state.status !== "ready") {
     return (
       <View className="flex-1 bg-background">
@@ -89,6 +107,7 @@ export default function MyOrganization() {
       onSave={save}
       onNewPost={() => router.push("/ongs/new-post")}
       onDeletePost={confirmDelete}
+      onDeleteOrganization={confirmDeleteOrganization}
       onBack={() => router.back()}
     />
   );

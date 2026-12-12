@@ -124,6 +124,17 @@ export class OrganizationsService {
     return this.toPublic(userId, rows);
   }
 
+  /** Apaga a organização, as publicações e os arquivos das fotos. A conta continua. */
+  async remove(userId: string): Promise<void> {
+    const { rows } = await this.pool.query<{ object_key: string; uploaded_at: Date | null }>(
+      `select ph.object_key, ph.uploaded_at from ong_post_photos ph join ong_posts p on p.id = ph.post_id where p.org_id = $1`,
+      [userId],
+    );
+    const { rowCount } = await this.pool.query("delete from organizations where user_id = $1", [userId]);
+    if (!rowCount) throw new NotFoundException("Você ainda não cadastrou uma organização");
+    await this.deleteFiles(rows);
+  }
+
   /** Apaga a publicação e os arquivos das fotos (inclusive envios nunca confirmados). */
   async removePost(userId: string, id: string): Promise<void> {
     if (!UUID_RE.test(id)) throw notFound();
@@ -133,6 +144,11 @@ export class OrganizationsService {
     );
     const { rowCount } = await this.pool.query("delete from ong_posts where id = $1 and org_id = $2", [id, userId]);
     if (!rowCount) throw notFound();
+    await this.deleteFiles(rows);
+  }
+
+  /** Arquivos das fotos, inclusive envios nunca confirmados. Melhor esforço: o registro já saiu do banco. */
+  private async deleteFiles(rows: { object_key: string; uploaded_at: Date | null }[]) {
     const keys = rows.flatMap((r) => (r.uploaded_at ? [r.object_key] : [r.object_key, pendingKey(r.object_key)]));
     await Promise.allSettled(keys.map((key) => this.storage.delete(key)));
   }

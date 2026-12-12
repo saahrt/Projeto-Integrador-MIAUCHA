@@ -56,7 +56,8 @@ describe("ongsClient", () => {
     await client.saveOrganization({ name: "Patinhas", kind: "ong", city: "BM", phone: "24999990000" });
     await client.createPost({ kind: "campaign", title: "Ração", description: "Precisamos de ração.", lat: 1, lng: 2 });
     await client.removePost("9");
-    expect(calls).toEqual(["GET /me/organization", "PUT /me/organization", "POST /me/organization/posts", "DELETE /me/organization/posts/9"]);
+    await client.removeOrganization();
+    expect(calls).toEqual(["GET /me/organization", "PUT /me/organization", "POST /me/organization/posts", "DELETE /me/organization/posts/9", "DELETE /me/organization"]);
   });
 
   it("demonstração: exemplos marcados e cadastro em memória", async () => {
@@ -66,6 +67,9 @@ describe("ongsClient", () => {
     await client.saveOrganization({ name: "Minha ONG", kind: "ong", city: "BM", phone: "24999990000" });
     const created = await client.createPost({ kind: "adoption", title: "Mel", description: "Cadela dócil e castrada.", species: "dog", lat: here.lat, lng: here.lng });
     expect((await client.myPosts()).map((p) => p.id)).toEqual([created.id]);
+    await client.removeOrganization();
+    expect(await client.myOrganization()).toBeNull();
+    expect(await client.myPosts()).toEqual([]);
   });
 
   it("texto para compartilhar: tipo, título, organização, data e contato", () => {
@@ -134,7 +138,7 @@ describe("OngsScreen (mural de ONGs e adoção)", () => {
 describe("MyOrganizationScreen", () => {
   it("sem organização: formulário avisa que os dados ficam públicos e salva", async () => {
     const onSave = jest.fn(async () => true);
-    await render(<MyOrganizationScreen organization={null} posts={[]} onSave={onSave} onNewPost={jest.fn()} onDeletePost={jest.fn()} onBack={jest.fn()} />);
+    await render(<MyOrganizationScreen organization={null} posts={[]} onSave={onSave} onNewPost={jest.fn()} onDeletePost={jest.fn()} onDeleteOrganization={jest.fn()} onBack={jest.fn()} />);
     expect(screen.getByText(/aparecem para todos/)).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByLabelText("Nome da organização"), "Patinhas Unidas");
     await fireEvent.press(screen.getByRole("button", { name: "Abrigo" }));
@@ -146,7 +150,7 @@ describe("MyOrganizationScreen", () => {
 
   it("se salvar falha, continua editando (sem perder o que foi digitado)", async () => {
     const onSave = jest.fn(async () => false);
-    await render(<MyOrganizationScreen organization={org} posts={[]} onSave={onSave} onNewPost={jest.fn()} onDeletePost={jest.fn()} onBack={jest.fn()} error="Sem conexão" />);
+    await render(<MyOrganizationScreen organization={org} posts={[]} onSave={onSave} onNewPost={jest.fn()} onDeletePost={jest.fn()} onDeleteOrganization={jest.fn()} onBack={jest.fn()} error="Sem conexão" />);
     await fireEvent.press(screen.getByRole("button", { name: "Editar dados" }));
     await fireEvent.changeText(screen.getByLabelText("Cidade"), "Volta Redonda");
     await fireEvent.press(screen.getByRole("button", { name: "Salvar organização" }));
@@ -158,11 +162,23 @@ describe("MyOrganizationScreen", () => {
   it("com organização: nova publicação e apagar as próprias", async () => {
     const onNewPost = jest.fn();
     const onDeletePost = jest.fn();
-    await render(<MyOrganizationScreen organization={org} posts={[post("7", { isMine: true })]} onSave={jest.fn()} onNewPost={onNewPost} onDeletePost={onDeletePost} onBack={jest.fn()} />);
+    await render(<MyOrganizationScreen organization={org} posts={[post("7", { isMine: true })]} onSave={jest.fn()} onNewPost={onNewPost} onDeletePost={onDeletePost} onDeleteOrganization={jest.fn()} onBack={jest.fn()} />);
     await fireEvent.press(screen.getByRole("button", { name: "Nova publicação" }));
     expect(onNewPost).toHaveBeenCalled();
     await fireEvent.press(within(screen.getByTestId("my-post-7")).getByRole("button", { name: "Apagar" }));
     expect(onDeletePost).toHaveBeenCalledWith("7");
+  });
+
+  it("com organização: apagar a organização inteira", async () => {
+    const onDeleteOrganization = jest.fn();
+    await render(<MyOrganizationScreen organization={org} posts={[]} onSave={jest.fn()} onNewPost={jest.fn()} onDeletePost={jest.fn()} onDeleteOrganization={onDeleteOrganization} onBack={jest.fn()} />);
+    await fireEvent.press(screen.getByRole("button", { name: "Apagar organização" }));
+    expect(onDeleteOrganization).toHaveBeenCalled();
+  });
+
+  it("sem organização: não mostra o botão de apagar", async () => {
+    await render(<MyOrganizationScreen organization={null} posts={[]} onSave={jest.fn()} onNewPost={jest.fn()} onDeletePost={jest.fn()} onDeleteOrganization={jest.fn()} onBack={jest.fn()} />);
+    expect(screen.queryByRole("button", { name: "Apagar organização" })).toBeNull();
   });
 });
 

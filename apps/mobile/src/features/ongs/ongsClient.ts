@@ -27,6 +27,8 @@ export type OngsClient = {
   createPost(input: OngPostInput): Promise<OngPost>;
   addPhoto(postId: string, photo: PickedPhoto): Promise<{ id: string; url: string }>;
   removePost(id: string): Promise<void>;
+  /** Apaga a organização e todas as publicações. A conta continua. */
+  removeOrganization(): Promise<void>;
 };
 
 const BASE = "/me/organization";
@@ -47,6 +49,7 @@ export function createHttpOngsClient({ session, upload }: { session: ApiSession;
     createPost: (input) => session.authed<OngPost>("POST", `${BASE}/posts`, input),
     addPhoto: (postId, photo) => uploadPhotoVia(session, upload, `${BASE}/posts/${encodeURIComponent(postId)}`, photo),
     removePost: async (id) => void (await session.authed("DELETE", `${BASE}/posts/${encodeURIComponent(id)}`)),
+    removeOrganization: async () => void (await session.authed("DELETE", BASE)),
   };
 }
 
@@ -137,6 +140,10 @@ export function createMockOngsClient(): OngsClient {
     async removePost(id) {
       const i = posts.findIndex((p) => p.id === id);
       if (i >= 0) posts.splice(i, 1);
+    },
+    async removeOrganization() {
+      mine = null;
+      posts.splice(0, posts.length);
     },
   };
 }
