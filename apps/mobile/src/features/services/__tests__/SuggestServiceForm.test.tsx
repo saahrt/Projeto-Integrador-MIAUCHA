@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import { mapEvents } from "@/test-utils/maplibreMock";
+import { pickOnMap } from "@/test-utils/pinPicker";
 import { SuggestServiceForm } from "../SuggestServiceForm";
 
 const here = { lat: -22.5446, lng: -44.1714 };
@@ -21,7 +21,7 @@ describe("SuggestServiceForm (indicar um estabelecimento)", () => {
     await fireEvent.changeText(screen.getByLabelText("Nome do estabelecimento"), "Clínica Amigo Fiel");
     await fireEvent.changeText(screen.getByLabelText("Endereço (opcional)"), "Rua A, 10 - Centro");
     await fireEvent.changeText(screen.getByLabelText("Telefone (opcional)"), "(24) 3333-0000");
-    await fireEvent.press(screen.getByTestId("pin-picker-map"), mapEvents.at(-22.55, -44.18));
+    await pickOnMap(-22.55, -44.18);
     await fireEvent.press(screen.getByRole("button", { name: "Enviar indicação" }));
     expect(onSubmit).toHaveBeenCalledWith({
       kind: "vet",

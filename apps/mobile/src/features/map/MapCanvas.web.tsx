@@ -21,6 +21,8 @@ type Props = {
   showsUserLocation?: boolean;
   onRegionChangeComplete?: (region: Region) => void;
   onPress?: (point: LatLng) => void;
+  /** false = mapa parado (sem arrastar nem zoom): prévia dentro de tela que rola. */
+  interactive?: boolean;
   children?: ReactNode;
 };
 
@@ -47,7 +49,7 @@ function userDot(): HTMLElement {
   return dot;
 }
 
-export function MapCanvas({ ref, testID, style, initialRegion, showsUserLocation = false, onRegionChangeComplete, onPress, children }: Props) {
+export function MapCanvas({ ref, testID, style, initialRegion, showsUserLocation = false, onRegionChangeComplete, onPress, interactive = true, children }: Props) {
   const container = useRef<ComponentRef<typeof View>>(null);
   const [map, setMap] = useState<MapLibreMap | null>(null);
   // O mapa é criado uma vez; os callbacks mais novos ficam aqui para os eventos dele.
@@ -63,6 +65,7 @@ export function MapCanvas({ ref, testID, style, initialRegion, showsUserLocation
       style: MAP_STYLE_URL,
       bounds: regionToBounds(initialRegion),
       dragRotate: false,
+      interactive,
       pitchWithRotate: false,
       touchPitch: false,
       // Exigida pela licença do OpenStreetMap (como o botão "i" no app).

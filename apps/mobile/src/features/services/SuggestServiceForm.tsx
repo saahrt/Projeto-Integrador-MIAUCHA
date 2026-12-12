@@ -66,7 +66,7 @@ export function SuggestServiceForm({ start, onSubmit, loading, serverError }: Pr
 
       <View>
         <SectionLabel>Local no mapa</SectionLabel>
-        <PinPicker value={point} onChange={setPoint} hint="Arraste o marcador ou toque no mapa até a porta do estabelecimento." />
+        <PinPicker value={point} onChange={setPoint} hint="Toque no mapa e mova até o pino ficar na porta do estabelecimento." />
         {errors.location ? <Text className="mt-1 font-ui-semibold text-xs text-lost-deep">{errors.location}</Text> : null}
       </View>
 

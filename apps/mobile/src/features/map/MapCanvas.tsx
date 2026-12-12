@@ -20,6 +20,8 @@ type Props = {
   showsUserLocation?: boolean;
   onRegionChangeComplete?: (region: Region) => void;
   onPress?: (point: LatLng) => void;
+  /** false = mapa parado (sem arrastar nem zoom): prévia dentro de tela que rola. */
+  interactive?: boolean;
   children?: ReactNode;
 };
 
@@ -34,7 +36,7 @@ const toLatLng = (event: LngLatEvent): LatLng => {
  * Mapa do app (MapLibre + OpenStreetMap), com a mesma ideia de "região" (centro + deltas) usada
  * no resto do código. As telas não importam o MapLibre direto: só este arquivo conhece a API dele.
  */
-export function MapCanvas({ ref, testID, style, initialRegion, showsUserLocation = false, onRegionChangeComplete, onPress, children }: Props) {
+export function MapCanvas({ ref, testID, style, initialRegion, showsUserLocation = false, onRegionChangeComplete, onPress, interactive = true, children }: Props) {
   const camera = useRef<CameraRef>(null);
   // A câmera só usa a região inicial na montagem; memoriza para não recriar o objeto a cada render.
   const initialViewState = useMemo(() => ({ bounds: regionToBounds(initialRegion) }), []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -50,6 +52,10 @@ export function MapCanvas({ ref, testID, style, initialRegion, showsUserLocation
       mapStyle={MAP_STYLE_URL}
       touchRotate={false}
       touchPitch={false}
+      dragPan={interactive}
+      touchZoom={interactive}
+      doubleTapZoom={interactive}
+      doubleTapHoldZoom={interactive}
       compass={false}
       logo={false}
       attribution
