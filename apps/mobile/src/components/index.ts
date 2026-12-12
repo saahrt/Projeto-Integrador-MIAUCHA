@@ -19,3 +19,4 @@ export * from "./SideNav";
 export * from "./Centered";
 export * from "./PressableBox";
 export * from "./StatusBarScrim";
+export * from "./ChoiceChips";

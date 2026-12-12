@@ -1,9 +1,9 @@
 import { ScrollView, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { AlertTriangle, Cake, ChevronLeft, Palette, PawPrint, Pencil } from "lucide-react-native";
+import { AlertTriangle, Cake, ChevronLeft, Palette, PawPrint, Pencil, VenusAndMars } from "lucide-react-native";
 import type { ReactNode } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { colors, speciesLabel, withAlpha, type MyPet } from "@miaucha/shared";
+import { colors, petSexLabel, speciesLabel, withAlpha, type MyPet } from "@miaucha/shared";
 import { Card, IconButton, PhotoCarousel, PrimaryButton, SpeciesIcon } from "@/components";
 import { centered, READING_MAX_WIDTH } from "@/lib/layout";
 import { StatusBar } from "expo-status-bar";
@@ -79,6 +79,7 @@ export function PetDetails({
           label="Espécie"
           value={speciesLabel(pet.species)}
         />
+        <Info icon={<VenusAndMars size={18} color={colors.brand} />} label="Sexo" value={pet.sex === "unknown" ? null : petSexLabel(pet.sex)} />
         <Info icon={<PawPrint size={18} color={colors.brand} />} label="Raça" value={pet.breed} />
         <Info icon={<Palette size={18} color={colors.brand} />} label="Cor" value={pet.color} />
         <Info icon={<Cake size={18} color={colors.brand} />} label="Idade" value={pet.approxAge} />

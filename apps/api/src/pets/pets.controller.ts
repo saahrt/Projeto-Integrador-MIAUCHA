@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, Post, UseGuards } from "@nestjs/common";
 import { SkipThrottle, ThrottlerGuard } from "@nestjs/throttler";
-import type { PetInput, Species } from "@miaucha/shared";
+import type { PetInput, PetSex, Species } from "@miaucha/shared";
 import { AccessTokenGuard, CurrentUserId } from "../auth/access-token.guard";
 import { str } from "../auth/body";
 import { PetsService } from "./pets.service";
@@ -9,6 +9,7 @@ function petInput(body: unknown): PetInput {
   return {
     name: str(body, "name"),
     species: str(body, "species") as Species,
+    sex: (str(body, "sex") || undefined) as PetSex | undefined,
     breed: str(body, "breed"),
     color: str(body, "color"),
     approxAge: str(body, "approxAge"),

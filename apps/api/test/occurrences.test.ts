@@ -108,6 +108,7 @@ describe("POST /occurrences", () => {
       id: expect.any(String),
       type: "lost",
       species: "dog",
+      sex: "unknown",
       petName: "Thor",
       breed: "Golden Retriever",
       color: "Dourado",

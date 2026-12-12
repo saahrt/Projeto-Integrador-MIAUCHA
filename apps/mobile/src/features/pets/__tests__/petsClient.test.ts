@@ -28,7 +28,7 @@ function setup(routes: Record<string, (call: Call) => { status: number; body?: u
   return { client, calls, uploads };
 }
 
-const thor: MyPet = { id: "p1", name: "Thor", species: "dog", breed: null, color: null, approxAge: null, photos: [] };
+const thor: MyPet = { id: "p1", name: "Thor", species: "dog", sex: "unknown", breed: null, color: null, approxAge: null, photos: [] };
 const input = { name: "Thor", species: "dog" as const, breed: "", color: "", approxAge: "" };
 
 describe("createHttpPetsClient", () => {

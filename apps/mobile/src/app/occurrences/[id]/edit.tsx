@@ -93,6 +93,7 @@ export default function EditOccurrence() {
             initial={{
               type: occurrence.type,
               species: occurrence.species,
+              sex: occurrence.sex,
               petName: occurrence.petName ?? "",
               breed: occurrence.breed ?? "",
               color: occurrence.color ?? "",

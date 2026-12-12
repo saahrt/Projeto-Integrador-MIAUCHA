@@ -5,6 +5,7 @@ const thor: PublicOccurrence = {
   id: "o1",
   type: "lost",
   species: "dog",
+  sex: "male",
   petName: "Thor",
   breed: "Golden Retriever",
   color: "Dourado",
@@ -21,12 +22,12 @@ const thor: PublicOccurrence = {
 describe("shareText (divulgar a ocorrência nas redes)", () => {
   it("perdido: chamada, características, região, descrição e como avisar", () => {
     expect(shareText(thor)).toBe(
-      ["PET PERDIDO: Thor", "Cão · Golden Retriever · Dourado", "Visto por último em: Av. Paulista", "Coleira azul", "Viu este pet? Avise pelo app Miaucha."].join("\n"),
+      ["PET PERDIDO: Thor", "Cão · Macho · Golden Retriever · Dourado", "Visto por último em: Av. Paulista", "Coleira azul", "Viu este pet? Avise pelo app Miaucha."].join("\n"),
     );
   });
 
   it("avistado e encontrado, sem nome nem detalhes: não deixa linha vazia", () => {
-    const bare = { ...thor, petName: null, breed: null, color: null, description: null, approxAddress: null, species: "cat" as const };
+    const bare = { ...thor, petName: null, breed: null, color: null, description: null, approxAddress: null, species: "cat" as const, sex: "unknown" as const };
     expect(shareText({ ...bare, type: "seen" })).toBe(["PET AVISTADO", "Gato", "É seu ou conhece o tutor? Avise pelo app Miaucha."].join("\n"));
     expect(shareText({ ...bare, type: "found", approxAddress: "Centro" })).toBe(
       ["PET ENCONTRADO", "Gato", "Região: Centro", "É seu ou conhece o tutor? Avise pelo app Miaucha."].join("\n"),

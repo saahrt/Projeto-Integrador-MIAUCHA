@@ -2,9 +2,8 @@ import { useState } from "react";
 import { Text, View } from "react-native";
 import { HeartHandshake, Plus, Trash2 } from "lucide-react-native";
 import { ORGANIZATION_KINDS, colors, elevation, ongPostKindLabel, organizationKindLabel, validateOrganization, type OngPost, type Organization, type OrganizationErrors, type OrganizationInput, type OrganizationKind } from "@miaucha/shared";
-import { KeyboardScreen, PrimaryButton, ScreenHeader, SectionLabel, TextField } from "@/components";
+import { ChoiceChips, KeyboardScreen, PrimaryButton, ScreenHeader, SectionLabel, TextField } from "@/components";
 import { centered, READING_MAX_WIDTH } from "@/lib/layout";
-import { ChoiceChips } from "./ChoiceChips";
 
 type Props = {
   organization: Organization | null;

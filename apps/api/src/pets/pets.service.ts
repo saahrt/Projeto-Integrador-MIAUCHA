@@ -5,7 +5,7 @@ import type { PhotoStorage } from "../storage/photo-storage";
 import { PhotoUploads, UUID_RE } from "../storage/photo-uploads";
 import { PG_POOL, PHOTO_STORAGE } from "../tokens";
 
-type PetRow = { id: string; name: string; species: MyPet["species"]; breed: string | null; color: string | null; approx_age: string | null };
+type PetRow = { id: string; name: string; species: MyPet["species"]; sex: MyPet["sex"]; breed: string | null; color: string | null; approx_age: string | null };
 
 const notFound = () => new NotFoundException("Pet não encontrado");
 
@@ -39,16 +39,16 @@ export class PetsService {
     assertValid(input);
 
     const { rows } = await this.pool.query<PetRow>(
-      `insert into pets (owner_id, name, species, breed, color, approx_age) values ($1, $2, $3, $4, $5, $6)
-       returning id, name, species, breed, color, approx_age`,
-      [ownerId, input.name.trim(), input.species, optional(input.breed), optional(input.color), optional(input.approxAge)],
+      `insert into pets (owner_id, name, species, breed, color, approx_age, sex) values ($1, $2, $3, $4, $5, $6, $7)
+       returning id, name, species, sex, breed, color, approx_age`,
+      [ownerId, input.name.trim(), input.species, optional(input.breed), optional(input.color), optional(input.approxAge), input.sex ?? "unknown"],
     );
     return this.toView(rows[0], []);
   }
 
   async listMine(ownerId: string): Promise<MyPet[]> {
     const pets = await this.pool.query<PetRow>(
-      "select id, name, species, breed, color, approx_age from pets where owner_id = $1 order by created_at desc, id",
+      "select id, name, species, sex, breed, color, approx_age from pets where owner_id = $1 order by created_at desc, id",
       [ownerId],
     );
     const photos = await this.pool.query<{ id: string; pet_id: string; object_key: string }>(
@@ -62,7 +62,7 @@ export class PetsService {
   async findMine(ownerId: string, petId: string): Promise<MyPet> {
     if (!UUID_RE.test(petId)) throw notFound();
     const pet = await this.pool.query<PetRow>(
-      "select id, name, species, breed, color, approx_age from pets where id = $1 and owner_id = $2",
+      "select id, name, species, sex, breed, color, approx_age from pets where id = $1 and owner_id = $2",
       [petId, ownerId],
     );
     if (!pet.rows[0]) throw notFound();
@@ -77,9 +77,9 @@ export class PetsService {
     if (!UUID_RE.test(petId)) throw notFound();
     assertValid(input);
     const { rowCount } = await this.pool.query(
-      `update pets set name = $3, species = $4, breed = $5, color = $6, approx_age = $7
+      `update pets set name = $3, species = $4, breed = $5, color = $6, approx_age = $7, sex = coalesce($8, sex)
         where id = $1 and owner_id = $2`,
-      [petId, ownerId, input.name.trim(), input.species, optional(input.breed), optional(input.color), optional(input.approxAge)],
+      [petId, ownerId, input.name.trim(), input.species, optional(input.breed), optional(input.color), optional(input.approxAge), input.sex ?? null],
     );
     if (rowCount === 0) throw notFound();
     return this.findMine(ownerId, petId);
@@ -112,6 +112,7 @@ export class PetsService {
       id: pet.id,
       name: pet.name,
       species: pet.species,
+      sex: pet.sex,
       breed: pet.breed,
       color: pet.color,
       approxAge: pet.approx_age,

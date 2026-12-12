@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { CheckCircle2, ChevronLeft, Clock, Eye, MapPin, Pencil, MessageCircle, Navigation, Palette, PawPrint, Share2, UserRound } from "lucide-react-native";
+import { CheckCircle2, ChevronLeft, Clock, Eye, MapPin, Pencil, MessageCircle, Navigation, Palette, PawPrint, Share2, UserRound, VenusAndMars } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { colors, elevation, speciesLabel, formatTimeAgo, occurrenceStyle, withAlpha, type LatLng, type PublicOccurrence } from "@miaucha/shared";
+import { colors, elevation, petSexLabel, speciesLabel, formatTimeAgo, occurrenceStyle, withAlpha, type LatLng, type PublicOccurrence } from "@miaucha/shared";
 import { Card, IconButton, PhotoCarousel, PrimaryButton, SectionLabel, SpeciesIcon, StatusBadge } from "@/components";
 import { centered, READING_MAX_WIDTH } from "@/lib/layout";
 import { StatusBar } from "expo-status-bar";
@@ -125,6 +125,7 @@ export function OccurrenceDetails({
 
           <View className="flex-row flex-wrap justify-between gap-y-3">
             <Info icon={<SpeciesIcon species={o.species} size={18} color={colors.brand} />} label="Espécie" value={speciesLabel(o.species)} />
+            <Info icon={<VenusAndMars size={18} color={colors.brand} />} label="Sexo" value={o.sex === "unknown" ? null : petSexLabel(o.sex)} />
             <Info icon={<PawPrint size={18} color={colors.brand} />} label="Raça" value={o.breed} />
             <Info icon={<Palette size={18} color={colors.brand} />} label="Cor" value={o.color} />
             <Info icon={<Clock size={18} color={colors.brand} />} label="Registrado" value={timeAgo} />

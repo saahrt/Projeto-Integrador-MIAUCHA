@@ -14,6 +14,7 @@ function occurrence(id: string, extra: Partial<PublicOccurrence> = {}): PublicOc
     id,
     type: "lost",
     species: "dog",
+    sex: "unknown",
     petName: id,
     breed: null,
     color: null,

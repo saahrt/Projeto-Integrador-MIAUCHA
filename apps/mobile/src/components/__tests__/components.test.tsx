@@ -73,6 +73,7 @@ describe("PetCard (MP-04)", () => {
     id: "1",
     type: "lost" as const,
     species: "dog" as const,
+    sex: "unknown" as const,
     petName: "Thor",
     breed: "Golden Retriever",
     color: "Dourado",
@@ -155,6 +156,7 @@ describe("PetCard (visual)", () => {
   const base = {
     id: "1",
     species: "dog" as const,
+    sex: "unknown" as const,
     petName: "Thor",
     breed: null,
     color: null,
