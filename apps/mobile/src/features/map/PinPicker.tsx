@@ -129,8 +129,9 @@ function FullScreenPicker({ start, onCancel, onConfirm }: FullProps) {
           className="flex-row items-center justify-between border-b border-border bg-card px-4 pb-3"
           style={{ paddingTop: insets.top + 12 }}
         >
-          <PrimaryButton title="Cancelar" variant="outline" size="sm" onPress={onCancel} icon={<X size={16} color={colors.foreground} />} />
-          <Text className="font-ui-extrabold text-base tracking-tight text-foreground">Escolha o local</Text>
+          <IconButton label="Cancelar" icon={<X size={20} color={colors.foreground} />} onPress={onCancel} />
+          <Text className="flex-1 text-center font-ui-extrabold text-lg tracking-tight text-foreground">Escolha o local</Text>
+          {/* Mesmo tamanho do botão da esquerda, para o título ficar no centro. */}
           <View style={{ width: 44 }} />
         </View>
 
