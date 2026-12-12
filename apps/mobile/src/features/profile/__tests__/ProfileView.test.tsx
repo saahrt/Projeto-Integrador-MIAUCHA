@@ -8,6 +8,7 @@ const occ = (id: string, data: Partial<PublicOccurrence> = {}): PublicOccurrence
   id,
   type: "lost",
   species: "dog",
+  sex: "unknown",
   petName: `Pet ${id}`,
   breed: null,
   color: null,

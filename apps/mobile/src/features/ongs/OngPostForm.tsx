@@ -1,12 +1,11 @@
 import { useState } from "react";
 import { Text, View } from "react-native";
 import { MAX_ONG_POST_PHOTOS, ONG_POST_KINDS, ongPostKindLabel, parseBrDateTime, validateOngPost, type LatLng, type OngPostErrors, type OngPostInput, type OngPostKind, type Species } from "@miaucha/shared";
-import { PrimaryButton, SectionLabel, TextField } from "@/components";
+import { ChoiceChips, PrimaryButton, SectionLabel, TextField } from "@/components";
 import { PinPicker } from "@/features/map/PinPicker";
 import { PhotoPickerField } from "@/features/pets/PhotoPickerField";
 import type { PickedPhoto } from "@/features/pets/photos";
 import { SpeciesSelector } from "@/features/pets/SpeciesSelector";
-import { ChoiceChips } from "./ChoiceChips";
 
 type Props = {
   start: LatLng;

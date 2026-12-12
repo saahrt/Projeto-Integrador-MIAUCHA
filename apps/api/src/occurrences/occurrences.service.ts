@@ -23,6 +23,7 @@ type OccurrenceRow = {
   id: string;
   type: PublicOccurrence["type"];
   species: Species;
+  sex: PublicOccurrence["sex"];
   pet_name: string | null;
   breed: string | null;
   color: string | null;
@@ -41,7 +42,7 @@ type OccurrenceRow = {
  * Colunas públicas. Nunca inclua `o.location` (ponto exato) nem dados do usuário além do pseudônimo.
  * `$1` é sempre o id de quem pede (para `isMine`).
  */
-const PUBLIC_COLUMNS = `o.id, o.type, o.species, o.pet_name, o.breed, o.color, o.description, o.approx_address, o.status,
+const PUBLIC_COLUMNS = `o.id, o.type, o.species, o.sex, o.pet_name, o.breed, o.color, o.description, o.approx_address, o.status,
   st_y(o.public_location::geometry) as lat, st_x(o.public_location::geometry) as lng,
   u.pseudonym, o.created_at, o.author_id = $1 as is_mine`;
 const FROM = "from occurrences o join users u on u.id = o.author_id";
@@ -82,9 +83,9 @@ export class OccurrencesService {
     const id = await transaction(this.pool, async (client) => {
       const { rows } = await client.query<{ id: string }>(
         `insert into occurrences (author_id, pet_id, type, species, pet_name, breed, color, description, approx_address,
-                                  location, public_location, sighting_of)
+                                  location, public_location, sighting_of, sex)
          values ($1, $2, $3, $4, $5, $6, $7, $8, $9,
-                 st_setsrid(st_makepoint($10, $11), 4326)::geography, st_setsrid(st_makepoint($12, $13), 4326)::geography, $14)
+                 st_setsrid(st_makepoint($10, $11), 4326)::geography, st_setsrid(st_makepoint($12, $13), 4326)::geography, $14, $15)
          returning id`,
         [
           authorId,
@@ -101,6 +102,7 @@ export class OccurrencesService {
           shown.lng,
           shown.lat,
           input.sightingOf ?? null,
+          input.sex ?? "unknown",
         ],
       );
       if (input.petId) {
@@ -135,8 +137,8 @@ export class OccurrencesService {
   /** Os dados digitados valem; o pet completa o que faltar. O pet precisa ser do autor. */
   private async fillFromPet(authorId: string, petId: string, input: OccurrenceInput): Promise<OccurrenceInput> {
     if (!UUID_RE.test(petId)) throw petNotFound();
-    const { rows } = await this.pool.query<{ name: string; species: Species; breed: string | null; color: string | null }>(
-      "select name, species, breed, color from pets where id = $1 and owner_id = $2",
+    const { rows } = await this.pool.query<{ name: string; species: Species; sex: PublicOccurrence["sex"]; breed: string | null; color: string | null }>(
+      "select name, species, sex, breed, color from pets where id = $1 and owner_id = $2",
       [petId, authorId],
     );
     const pet = rows[0];
@@ -144,6 +146,7 @@ export class OccurrencesService {
     return {
       ...input,
       species: isSpecies(input.species) ? input.species : pet.species,
+      sex: input.sex ?? pet.sex,
       petName: input.petName.trim() || pet.name,
       breed: input.breed.trim() || (pet.breed ?? ""),
       color: input.color.trim() || (pet.color ?? ""),
@@ -220,17 +223,19 @@ export class OccurrencesService {
       optional(input.color),
       optional(input.description),
       optional(input.approxAddress),
+      // Sem o campo (versão antiga do app), o sexo gravado continua.
+      input.sex ?? null,
     ];
     let locationSql = "";
     if (input.location) {
       const shown = publicPoint(input.location.lat, input.location.lng);
       params.push(input.location.lng, input.location.lat, shown.lng, shown.lat);
-      locationSql = `, location = st_setsrid(st_makepoint($9, $10), 4326)::geography,
-                       public_location = st_setsrid(st_makepoint($11, $12), 4326)::geography`;
+      locationSql = `, location = st_setsrid(st_makepoint($10, $11), 4326)::geography,
+                       public_location = st_setsrid(st_makepoint($12, $13), 4326)::geography`;
     }
     // `status = 'open'` de novo aqui: um "resolver" entre a leitura acima e esta gravação não é desfeito.
     const { rowCount } = await this.pool.query(
-      `update occurrences set species = $3, pet_name = $4, breed = $5, color = $6, description = $7, approx_address = $8,
+      `update occurrences set species = $3, pet_name = $4, breed = $5, color = $6, description = $7, approx_address = $8, sex = coalesce($9, sex),
               updated_at = now()${locationSql}
         where id = $1 and author_id = $2 and status = 'open'`,
       params,
@@ -317,6 +322,7 @@ export class OccurrencesService {
           id: row.id,
           type: row.type,
           species: row.species,
+          sex: row.sex,
           petName: row.pet_name,
           breed: row.breed,
           color: row.color,

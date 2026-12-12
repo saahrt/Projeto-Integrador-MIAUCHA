@@ -95,6 +95,7 @@ export function createMockPetsClient(): PetsClient {
         id: `dev-${pets.length + 1}`,
         name: input.name.trim(),
         species: input.species,
+        sex: input.sex ?? "unknown",
         breed: input.breed.trim() || null,
         color: input.color.trim() || null,
         approxAge: input.approxAge.trim() || null,
@@ -109,6 +110,7 @@ export function createMockPetsClient(): PetsClient {
       Object.assign(pet, {
         name: input.name.trim(),
         species: input.species,
+        sex: input.sex ?? pet.sex,
         breed: input.breed.trim() || null,
         color: input.color.trim() || null,
         approxAge: input.approxAge.trim() || null,

@@ -13,6 +13,7 @@ import {
   type LatLng,
   type MyPet,
   type OccurrenceType,
+  type PetSex,
   type Species,
   withAlpha,
 } from "@miaucha/shared";
@@ -24,10 +25,11 @@ import { DEFAULT_REGION } from "@/features/map/region";
 import { LocationProblem } from "@/features/location/LocationProblem";
 import { NEARBY_GEOCODE_KM } from "@/features/location/geocode";
 import { PhotoPickerField } from "@/features/pets/PhotoPickerField";
+import { SexSelector } from "@/features/pets/SexSelector";
 import { SpeciesSelector } from "@/features/pets/SpeciesSelector";
 import type { PickedPhoto } from "@/features/pets/photos";
 
-type Values = { type: OccurrenceType; species: Species; petName: string; breed: string; color: string; approxAddress: string; description: string };
+type Values = { type: OccurrenceType; species: Species; sex: PetSex; petName: string; breed: string; color: string; approxAddress: string; description: string };
 
 export type OccurrenceFormProps = {
   /** null enquanto a localização é buscada. */
@@ -95,6 +97,7 @@ export function OccurrenceForm({
   const [values, setValues] = useState<Values>({
     type: "lost",
     species: "dog",
+    sex: "unknown",
     petName: "",
     breed: "",
     color: "",
@@ -142,6 +145,7 @@ export function OccurrenceForm({
     setValues((prev) => ({
       ...prev,
       species: pet?.species ?? prev.species,
+      sex: pet?.sex ?? "unknown",
       petName: pet?.name ?? "",
       breed: pet?.breed ?? "",
       color: pet?.color ?? "",
@@ -174,6 +178,7 @@ export function OccurrenceForm({
     if (editing && onSave) {
       const update: OccurrenceUpdate = {
         species: values.species,
+        sex: values.sex,
         petName: values.petName.trim(),
         breed: values.breed.trim(),
         color: values.color.trim(),
@@ -190,6 +195,7 @@ export function OccurrenceForm({
     const input: OccurrenceInput = {
       type: values.type,
       species: values.species,
+      sex: values.sex,
       petName: values.petName.trim(),
       breed: values.breed.trim(),
       color: values.color.trim(),
@@ -285,6 +291,10 @@ export function OccurrenceForm({
       <Card>
         <SectionLabel>Tipo de animal</SectionLabel>
         <SpeciesSelector value={values.species} onChange={(species) => set("species", species)} error={errors.species} />
+        <View className="mt-4">
+          <SectionLabel>Sexo</SectionLabel>
+          <SexSelector value={values.sex} onChange={(sex) => set("sex", sex)} error={errors.sex} />
+        </View>
       </Card>
 
       <Card className="gap-3">

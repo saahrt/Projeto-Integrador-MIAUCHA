@@ -1,13 +1,16 @@
 import type { FieldErrors } from "./auth";
+import { SEX_MESSAGE, isPetSex, type PetSex } from "./sex";
 import { SPECIES_MESSAGE, isSpecies, type Species } from "./species";
 
-export type PetInput = { name: string; species: Species; breed: string; color: string; approxAge: string };
+/** `sex` é opcional para versões antigas do app; a API grava "unknown" quando falta. */
+export type PetInput = { name: string; species: Species; sex?: PetSex; breed: string; color: string; approxAge: string };
 
 /** Pet como a API devolve ao dono. Fotos só por URL assinada que expira (NF-05). */
 export type MyPet = {
   id: string;
   name: string;
   species: Species;
+  sex: PetSex;
   breed: string | null;
   color: string | null;
   approxAge: string | null;
@@ -32,6 +35,7 @@ export function validatePet(input: PetInput): FieldErrors<PetInput> {
   if (!name) errors.name = "Informe o nome do pet";
   else if (name.length > MAX_NAME) errors.name = `Use até ${MAX_NAME} caracteres`;
   if (!isSpecies(input.species)) errors.species = SPECIES_MESSAGE;
+  if (input.sex !== undefined && !isPetSex(input.sex)) errors.sex = SEX_MESSAGE;
   for (const field of ["breed", "color", "approxAge"] as const) {
     if (input[field].trim().length > MAX_TEXT) errors[field] = `Use até ${MAX_TEXT} caracteres`;
   }

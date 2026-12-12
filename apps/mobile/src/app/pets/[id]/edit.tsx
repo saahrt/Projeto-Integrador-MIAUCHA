@@ -44,7 +44,7 @@ export default function EditPet() {
       {pet ? (
         <KeyboardScreen className="flex-1" contentContainerStyle={{ ...centered(READING_MAX_WIDTH), padding: 20, paddingBottom: insets.bottom + 24 }}>
           <PetForm
-            initial={{ name: pet.name, species: pet.species, breed: pet.breed ?? "", color: pet.color ?? "", approxAge: pet.approxAge ?? "" }}
+            initial={{ name: pet.name, species: pet.species, sex: pet.sex, breed: pet.breed ?? "", color: pet.color ?? "", approxAge: pet.approxAge ?? "" }}
             existingPhotos={pet.photos}
             submitLabel="Salvar alterações"
             onSubmit={save}

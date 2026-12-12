@@ -1,6 +1,6 @@
 import { Text, View } from "react-native";
 import { colors } from "@miaucha/shared";
-import { PressableBox } from "@/components";
+import { PressableBox } from "./PressableBox";
 
 /** Escolha única em pílulas, sobre fundo branco (formulários). */
 export function ChoiceChips<K extends string>({ options, value, onChange }: { options: { key: K; label: string }[]; value: K | ""; onChange: (key: K) => void }) {

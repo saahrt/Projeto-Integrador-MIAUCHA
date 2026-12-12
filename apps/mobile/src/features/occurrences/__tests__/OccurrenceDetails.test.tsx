@@ -13,6 +13,7 @@ const thor: PublicOccurrence = {
   id: "o1",
   type: "lost",
   species: "dog",
+  sex: "male",
   petName: "Thor",
   breed: "Golden Retriever",
   color: "Dourado",
@@ -45,6 +46,7 @@ describe("OccurrenceDetails", () => {
     expect(screen.getByRole("header", { name: "Thor" })).toBeOnTheScreen();
     expect(screen.getByText("Perdido")).toBeOnTheScreen();
     expect(screen.getByText("Golden Retriever · Dourado")).toBeOnTheScreen();
+    expect(screen.getByText("Macho")).toBeOnTheScreen();
     expect(screen.getByLabelText("Foto 1 de 2 de Thor")).toBeOnTheScreen();
     expect(screen.getByLabelText("Foto 2 de 2 de Thor")).toBeOnTheScreen();
     expect(screen.getAllByText("3h atrás").length).toBeGreaterThan(0);
@@ -55,11 +57,11 @@ describe("OccurrenceDetails", () => {
   });
 
   it("sem nome, o título diz espécie e tipo; sem foto, mostra o ícone", async () => {
-    await setup({ type: "seen", species: "cat", petName: null, photoUrls: [], breed: null, color: null, description: null, approxAddress: null });
+    await setup({ type: "seen", species: "cat", sex: "unknown", petName: null, photoUrls: [], breed: null, color: null, description: null, approxAddress: null });
     expect(screen.getByRole("header", { name: "Gato avistado" })).toBeOnTheScreen();
     expect(screen.getByLabelText("Gato avistado ainda não tem foto")).toBeOnTheScreen();
     expect(screen.getByText("Região aproximada no mapa")).toBeOnTheScreen();
-    expect(screen.getAllByText("Não informado")).toHaveLength(2);
+    expect(screen.getAllByText("Não informado")).toHaveLength(3);
   });
 
   it("'Compartilhar' divulga a ocorrência aberta; resolvida não tem o botão", async () => {

@@ -3,6 +3,7 @@ import { Text, View } from "react-native";
 import { MAX_PET_PHOTOS, validatePet, type FieldErrors, type PetInput } from "@miaucha/shared";
 import { Card, PrimaryButton, SectionLabel, TextField } from "@/components";
 import { PhotoPickerField } from "./PhotoPickerField";
+import { SexSelector } from "./SexSelector";
 import { SpeciesSelector } from "./SpeciesSelector";
 import type { PickedPhoto } from "./photos";
 
@@ -27,7 +28,7 @@ const FIELDS: { key: "name" | "breed" | "color" | "approxAge"; label: string; pl
 ];
 
 export function PetForm({ onSubmit, onPickPhotos, loading, serverError, initial, existingPhotos = [], submitLabel = "Salvar pet" }: Props) {
-  const [input, setInput] = useState<PetInput>(initial ?? { name: "", species: "dog", breed: "", color: "", approxAge: "" });
+  const [input, setInput] = useState<PetInput>({ name: "", species: "dog", sex: "unknown", breed: "", color: "", approxAge: "", ...initial });
   const [photos, setPhotos] = useState<PickedPhoto[]>([]);
   const [removedIds, setRemovedIds] = useState<string[]>([]);
   const kept = existingPhotos.filter((p) => !removedIds.includes(p.id));
@@ -43,6 +44,7 @@ export function PetForm({ onSubmit, onPickPhotos, loading, serverError, initial,
       {
         name: input.name.trim(),
         species: input.species,
+        sex: input.sex ?? "unknown",
         breed: input.breed.trim(),
         color: input.color.trim(),
         approxAge: input.approxAge.trim(),
@@ -69,6 +71,10 @@ export function PetForm({ onSubmit, onPickPhotos, loading, serverError, initial,
       <Card>
         <SectionLabel>Tipo de animal</SectionLabel>
         <SpeciesSelector value={input.species} onChange={(species) => set("species", species)} error={errors.species} />
+        <View className="mt-4">
+          <SectionLabel>Sexo</SectionLabel>
+          <SexSelector value={input.sex ?? "unknown"} onChange={(sex) => set("sex", sex)} error={errors.sex} />
+        </View>
       </Card>
 
       <Card className="gap-3">

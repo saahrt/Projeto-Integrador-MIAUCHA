@@ -38,6 +38,7 @@ describe("runMigrations", () => {
       "013_pet_services.sql",
       "014_abuse_reports.sql",
       "015_organizations.sql",
+      "016_pet_sex.sql",
     ]);
   });
 

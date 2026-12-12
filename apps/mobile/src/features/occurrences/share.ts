@@ -1,4 +1,4 @@
-import { occurrenceStyle, speciesLabel, type PublicOccurrence } from "@miaucha/shared";
+import { occurrenceStyle, petSexLabel, speciesLabel, type PublicOccurrence } from "@miaucha/shared";
 
 /**
  * Texto para divulgar a ocorrência no WhatsApp e nas redes. Só o que descreve o pet e a região escrita
@@ -9,7 +9,7 @@ export function shareText(o: PublicOccurrence): string {
   const headline = `PET ${occurrenceStyle(o.type).label.toUpperCase()}`;
   return [
     o.petName ? `${headline}: ${o.petName}` : headline,
-    [speciesLabel(o.species), o.breed, o.color].filter(Boolean).join(" · "),
+    [speciesLabel(o.species), o.sex && o.sex !== "unknown" ? petSexLabel(o.sex) : null, o.breed, o.color].filter(Boolean).join(" · "),
     o.approxAddress ? `${lost ? "Visto por último em" : "Região"}: ${o.approxAddress}` : null,
     o.description,
     lost ? "Viu este pet? Avise pelo app Miaucha." : "É seu ou conhece o tutor? Avise pelo app Miaucha.",

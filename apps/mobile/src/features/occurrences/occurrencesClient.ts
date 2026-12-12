@@ -101,13 +101,13 @@ type PhotoOf = (photo: DemoPhoto) => string;
 
 /** Exemplos para o modo sem API: aparecem em volta do primeiro ponto buscado, cada um com a sua foto. */
 function sampleOccurrences(lat: number, lng: number, photo: PhotoOf): PublicOccurrence[] {
-  const base = { breed: null, color: null, description: null, status: "open" as const, isMine: false };
+  const base = { sex: "unknown" as const, breed: null, color: null, description: null, status: "open" as const, isMine: false };
   const at = (north: number, east: number) => ({ lat: lat + north / 111_195, lng: lng + east / (111_195 * Math.cos((lat * Math.PI) / 180)) });
   const photos = (key: DemoPhoto) => [photo(key)].filter(Boolean);
   const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
   return [
-    { ...base, id: "exemplo-1", type: "lost", species: "dog", petName: "Thor", breed: "Golden Retriever", color: "Dourado", description: "Fugiu pelo portão no fim da tarde. É dócil e atende pelo nome.", photoUrls: photos("goldenDog"), publicLocation: at(300, 200), approxAddress: "Perto da praça", authorPseudonym: "Tutor Laranja 42", createdAt: ago(2 * 3600 * 1000) },
-    { ...base, id: "exemplo-4", type: "lost", species: "cat", petName: "Mia", breed: "Sem raça definida", color: "Laranja", description: "Usa coleira azul. Some quando ouve barulho alto.", photoUrls: photos("orangeCat"), publicLocation: at(-450, -350), approxAddress: "Vila Nova", authorPseudonym: "Tutora Lilás 3", createdAt: ago(5 * 3600 * 1000) },
+    { ...base, id: "exemplo-1", type: "lost", species: "dog", sex: "male", petName: "Thor", breed: "Golden Retriever", color: "Dourado", description: "Fugiu pelo portão no fim da tarde. É dócil e atende pelo nome.", photoUrls: photos("goldenDog"), publicLocation: at(300, 200), approxAddress: "Perto da praça", authorPseudonym: "Tutor Laranja 42", createdAt: ago(2 * 3600 * 1000) },
+    { ...base, id: "exemplo-4", type: "lost", species: "cat", sex: "female", petName: "Mia", breed: "Sem raça definida", color: "Laranja", description: "Usa coleira azul. Some quando ouve barulho alto.", photoUrls: photos("orangeCat"), publicLocation: at(-450, -350), approxAddress: "Vila Nova", authorPseudonym: "Tutora Lilás 3", createdAt: ago(5 * 3600 * 1000) },
     { ...base, id: "exemplo-2", type: "seen", species: "cat", petName: null, color: "Preto e branco", description: "Estava em cima do muro, parecia assustado.", photoUrls: photos("blackWhiteCat"), publicLocation: at(-800, 500), approxAddress: "Rua das Flores", authorPseudonym: "Vizinho Azul 7", createdAt: ago(DAY) },
     { ...base, id: "exemplo-3", type: "found", species: "dog", petName: null, breed: "Beagle", color: "Tricolor", description: "Está comigo, bem cuidado. Sem plaquinha.", photoUrls: photos("beagle"), publicLocation: at(1500, -900), approxAddress: "Jardim das Acácias", authorPseudonym: "Amigo Verde 15", createdAt: ago(3 * DAY) },
   ];
@@ -153,6 +153,7 @@ export function createMockOccurrencesClient({ seed = true, photo = demoPhotoUri 
         id: `dev-${++lastId}`,
         type: input.type,
         species: input.species,
+        sex: input.sex ?? "unknown",
         petName: input.petName.trim() || null,
         breed: input.breed.trim() || null,
         color: input.color.trim() || null,
@@ -186,6 +187,7 @@ export function createMockOccurrencesClient({ seed = true, photo = demoPhotoUri 
       const o = find(id);
       Object.assign(o, {
         species: data.species,
+        sex: data.sex ?? o.sex,
         petName: data.petName.trim() || null,
         breed: data.breed.trim() || null,
         color: data.color.trim() || null,

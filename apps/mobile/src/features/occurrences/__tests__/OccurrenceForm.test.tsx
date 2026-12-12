@@ -40,6 +40,7 @@ describe("OccurrenceForm (registrar ocorrência)", () => {
       {
         type: "lost",
         species: "cat",
+        sex: "unknown",
         petName: "Mia",
         breed: "Persa",
         color: "Branca",
@@ -50,6 +51,15 @@ describe("OccurrenceForm (registrar ocorrência)", () => {
       },
       [],
     );
+  });
+
+  it("sexo do animal: começa em \"Não sei\" e vai no alerta", async () => {
+    const { onSubmit } = await setup();
+    expect(screen.getByRole("button", { name: "Não sei" })).toBeSelected();
+    await fireEvent.press(screen.getByRole("button", { name: "Macho" }));
+    await fireEvent.changeText(screen.getByLabelText("Nome do pet"), "Thor");
+    await emit();
+    expect(onSubmit.mock.calls[0][0].sex).toBe("male");
   });
 
   it("perdido sem nome → erro e não envia", async () => {
@@ -115,7 +125,7 @@ describe("OccurrenceForm (registrar ocorrência)", () => {
   it("edição: tipo fixo, dados preenchidos, mantém o local por padrão e salva só os campos editáveis", async () => {
     const onSave = jest.fn();
     await setup({
-      initial: { type: "lost", species: "cat", petName: "Mia", breed: "Persa", color: "", approxAddress: "Praça", description: "" },
+      initial: { type: "lost", species: "cat", sex: "female", petName: "Mia", breed: "Persa", color: "", approxAddress: "Praça", description: "" },
       editing: { photos: [{ id: "f1", url: "https://x/f1.jpg" }, { id: "f2", url: "https://x/f2.jpg" }] },
       onSave,
     });
@@ -125,7 +135,7 @@ describe("OccurrenceForm (registrar ocorrência)", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Remover foto salva 1" }));
     await fireEvent.press(screen.getByRole("button", { name: "Salvar alterações" }));
     expect(onSave).toHaveBeenCalledWith(
-      { species: "cat", petName: "Mia", breed: "Persa", color: "Branca", approxAddress: "Praça", description: "" },
+      { species: "cat", sex: "female", petName: "Mia", breed: "Persa", color: "Branca", approxAddress: "Praça", description: "" },
       [],
       ["f1"],
     );
@@ -175,8 +185,8 @@ describe("OccurrenceForm (registrar ocorrência)", () => {
 
 describe("OccurrenceForm: escolher um dos meus pets", () => {
   const myPets = [
-    { id: "p1", name: "Thor", species: "dog" as const, breed: "Golden", color: "Dourado", approxAge: null, photos: [] },
-    { id: "p2", name: "Mia", species: "cat" as const, breed: null, color: "Branca", approxAge: null, photos: [{ id: "f", url: "https://x/f.jpg" }] },
+    { id: "p1", name: "Thor", species: "dog" as const, sex: "male" as const, breed: "Golden", color: "Dourado", approxAge: null, photos: [] },
+    { id: "p2", name: "Mia", species: "cat" as const, sex: "female" as const, breed: null, color: "Branca", approxAge: null, photos: [{ id: "f", url: "https://x/f.jpg" }] },
   ];
 
   it("em 'Perdi meu pet' lista os meus pets; escolher um preenche os dados e envia o petId", async () => {
@@ -191,7 +201,7 @@ describe("OccurrenceForm: escolher um dos meus pets", () => {
     expect(screen.getByText("Dados de Mia preenchidos pelo cadastro. A foto do cadastro entra no alerta.")).toBeOnTheScreen();
 
     await emit();
-    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ petId: "p2", petName: "Mia", species: "cat", color: "Branca" }), []);
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ petId: "p2", petName: "Mia", species: "cat", sex: "female", color: "Branca" }), []);
   });
 
   it("'Outro pet' limpa a escolha e não envia petId", async () => {
