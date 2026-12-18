@@ -292,6 +292,21 @@ describe("createHttpAuthClient", () => {
     });
   });
 
+  describe("deleteAccount (NF-01)", () => {
+    it("exclui a conta na API e apaga a sessão local", async () => {
+      const { client, api, storage } = setup({ "DELETE /me": () => ({ status: 204 }) }, stored);
+      await client.deleteAccount();
+      expect(api.calls).toHaveLength(1);
+      expect(storage.current).toBeNull();
+    });
+
+    it("se a API falhar, a sessão continua (a conta não foi excluída) e a mensagem chega", async () => {
+      const { client, storage } = setup({ "DELETE /me": () => ({ status: 503, body: { message: "Não foi possível excluir a conta agora." } }) }, stored);
+      await expect(client.deleteAccount()).rejects.toThrow("Não foi possível excluir a conta agora.");
+      expect(storage.current).not.toBeNull();
+    });
+  });
+
   describe("logout", () => {
     it("revoga o refresh token na API e apaga a sessão local", async () => {
       const { client, api, storage } = setup({ "POST /auth/logout": () => ({ status: 204 }) }, stored);

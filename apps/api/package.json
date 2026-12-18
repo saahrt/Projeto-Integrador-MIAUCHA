@@ -8,7 +8,8 @@
     "test": "node --experimental-vm-modules --no-warnings=ExperimentalWarning node_modules/jest/bin/jest.js",
     "test:unit": "pnpm test --selectProjects unit",
     "typecheck": "tsc --noEmit",
-    "gmail:authorize": "node --env-file-if-exists=.env -r @swc-node/register scripts/gmail-authorize.ts"
+    "gmail:authorize": "node --env-file-if-exists=.env -r @swc-node/register scripts/gmail-authorize.ts",
+    "services:import": "node --env-file-if-exists=.env -r @swc-node/register scripts/import-osm-services.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1172.0",

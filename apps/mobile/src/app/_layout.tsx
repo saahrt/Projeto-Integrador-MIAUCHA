@@ -22,6 +22,9 @@ import { onboardingStore, shouldShowOnboarding } from "@/features/onboarding";
 import { PetsClientProvider } from "@/features/pets";
 import { statusBarStyleFor } from "@/lib/statusBar";
 import { ProfileClientProvider } from "@/features/profile";
+import { ServicesClientProvider } from "@/features/services";
+import { AbuseClientProvider } from "@/features/abuse";
+import { ApplyUpdates } from "@/features/updates/ApplyUpdates";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -48,6 +51,8 @@ export default function RootLayout() {
         <PetsClientProvider client={clients.pets}>
           <OccurrencesClientProvider client={clients.occurrences}>
             <ProfileClientProvider client={clients.profile}>
+            <ServicesClientProvider client={clients.services}>
+            <AbuseClientProvider client={clients.abuse}>
               <AlertsLayer clients={clients}>
                 <SessionChatProvider client={clients.chat} realtime={clients.chatRealtime}>
                   <RouteStatusBar />
@@ -56,11 +61,15 @@ export default function RootLayout() {
                   <Stack screenOptions={{ headerShown: false }} />
                 </SessionChatProvider>
               </AlertsLayer>
+            </AbuseClientProvider>
+            </ServicesClientProvider>
             </ProfileClientProvider>
           </OccurrencesClientProvider>
         </PetsClientProvider>
       </AuthProvider>
       </DemoInfoProvider>
+      {/* Por último, para o aviso "Atualizando o Miaucha..." ficar por cima de tudo. */}
+      <ApplyUpdates />
     </SafeAreaProvider>
   );
 }
