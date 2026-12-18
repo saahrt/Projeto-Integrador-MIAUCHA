@@ -2,7 +2,7 @@ import { Pressable, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { Plus } from "lucide-react-native";
 import { colors, type MyPet } from "@miaucha/shared";
-import { Card, SpeciesIcon } from "@/components";
+import { Card, SpeciesIcon, PressableBox } from "@/components";
 
 type Props = {
   /** null enquanto carrega. */
@@ -19,19 +19,19 @@ export function MyPetsCard({ pets, error, onAdd, onOpen }: Props) {
         <Text accessibilityRole="header" className="font-ui-extrabold text-base text-foreground">
           Meus Pets
         </Text>
-        <Pressable
+        <PressableBox
           accessibilityRole="button"
           accessibilityLabel="Adicionar pet"
           onPress={onAdd}
           style={({ pressed }) => ({ minHeight: 44, flexDirection: "row", alignItems: "center", gap: 4, paddingLeft: 12, opacity: pressed ? 0.6 : 1 })}
         >
           <Plus size={16} color={colors.brand} strokeWidth={2.6} />
-          <Text className="font-ui-bold text-sm text-brand">Adicionar</Text>
-        </Pressable>
+          <Text className="font-ui-bold text-sm text-brand-deep">Adicionar</Text>
+        </PressableBox>
       </View>
 
       {error ? (
-        <Text className="font-ui-semibold text-sm text-lost">{error}</Text>
+        <Text className="font-ui-semibold text-sm text-lost-deep">{error}</Text>
       ) : pets === null ? (
         <Text className="font-sans text-sm text-muted-foreground">Carregando...</Text>
       ) : pets.length === 0 ? (

@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, elevation, speciesLabel, formatTimeAgo, occurrenceStyle, withAlpha, type LatLng, type PublicOccurrence } from "@miaucha/shared";
 import { Card, IconButton, PhotoCarousel, PrimaryButton, SectionLabel, SpeciesIcon, StatusBadge } from "@/components";
 import { centered, READING_MAX_WIDTH } from "@/lib/layout";
+import { StatusBar } from "expo-status-bar";
 
 const PHOTO_HEIGHT = 320;
 const NOT_INFORMED = "Não informado";
@@ -68,6 +69,8 @@ export function OccurrenceDetails({
 
   return (
     <View className="flex-1 bg-background">
+      {/* Ícones claros sobre a foto; sem foto o topo é claro (vence o estilo da rota, que não sabe da foto). */}
+      <StatusBar style={o.photoUrls.length > 0 ? "light" : "dark"} />
       <ScrollView contentContainerStyle={{ ...centered(READING_MAX_WIDTH), paddingBottom: 24 }}>
         <View style={{ height: PHOTO_HEIGHT }} className="bg-muted">
           {o.photoUrls.length > 0 ? (
@@ -167,7 +170,7 @@ export function OccurrenceDetails({
 
           {o.isMine && !resolved ? (
             <>
-              {resolveError ? <Text className="text-center font-ui-semibold text-sm text-lost">{resolveError}</Text> : null}
+              {resolveError ? <Text className="text-center font-ui-semibold text-sm text-lost-deep">{resolveError}</Text> : null}
               <PrimaryButton
                 title="Marcar como resolvido"
                 variant="soft"
@@ -182,7 +185,7 @@ export function OccurrenceDetails({
 
       <View className="gap-1.5 border-t border-border bg-white px-5 pt-3" style={[{ paddingBottom: insets.bottom + 12 }, elevation.raised]}>
         <View className="gap-1.5" style={centered(READING_MAX_WIDTH - 40)}>
-        {chatError ? <Text className="text-center font-ui-semibold text-sm text-lost">{chatError}</Text> : null}
+        {chatError ? <Text className="text-center font-ui-semibold text-sm text-lost-deep">{chatError}</Text> : null}
         <PrimaryButton
           title="Conversar"
           onPress={onChat}

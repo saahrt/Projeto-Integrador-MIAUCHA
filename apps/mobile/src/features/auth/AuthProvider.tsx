@@ -31,7 +31,8 @@ type AuthContextValue = {
   login(input: LoginInput): Promise<void>;
   signUp(input: SignUpInput): Promise<void>;
   verifyEmail(code: string): Promise<void>;
-  resendCode(): Promise<void>;
+  /** Devolve se o código foi reenviado (o erro fica em `error`). */
+  resendCode(): Promise<boolean>;
   /** Resolve `true` se o código foi pedido (para a tela seguir ao próximo passo). */
   requestPasswordReset(email: string): Promise<boolean>;
   resetPassword(email: string, code: string, password: string): Promise<void>;
@@ -83,7 +84,7 @@ export function AuthProvider({ client, children }: { client: AuthClient; childre
         }),
       verifyEmail: (code) =>
         run(async () => dispatch({ type: "signedIn", user: await client.verifyEmail(pendingEmail, code) })),
-      resendCode: () => run(() => client.resendCode(pendingEmail)),
+      resendCode: () => attempt(() => client.resendCode(pendingEmail)),
       requestPasswordReset: (email) => attempt(() => client.requestPasswordReset(email)),
       resetPassword: (email, code, password) =>
         run(async () => dispatch({ type: "signedIn", user: await client.resetPassword(email, code, password) })),
