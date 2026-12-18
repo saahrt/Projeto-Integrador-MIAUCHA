@@ -98,6 +98,23 @@ describe("CORS (app web no navegador)", () => {
   });
 });
 
+describe("cabeçalhos de segurança", () => {
+  it("não revela o framework e manda os cabeçalhos básicos de proteção em toda resposta (inclusive erro)", async () => {
+    const ctx = await createTestApp();
+    try {
+      for (const res of [await ctx.http.get("/health").expect(200), await ctx.http.get("/me").expect(401), await ctx.http.get("/nao-existe").expect(404)]) {
+        expect(res.headers["x-powered-by"]).toBeUndefined();
+        expect(res.headers["x-content-type-options"]).toBe("nosniff");
+        expect(res.headers["x-frame-options"]).toBe("DENY");
+        expect(res.headers["referrer-policy"]).toBe("no-referrer");
+        expect(res.headers["strict-transport-security"]).toBe("max-age=31536000; includeSubDomains");
+      }
+    } finally {
+      await closeTestApp(ctx);
+    }
+  });
+});
+
 describe("e-mail: Resend quando configurado", () => {
   it("com RESEND_API_KEY usa o Resend; sem ela, o log de desenvolvimento", async () => {
     const withResend = await Test.createTestingModule({

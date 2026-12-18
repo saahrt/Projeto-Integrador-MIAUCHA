@@ -15,13 +15,15 @@ type Props = {
   onChange: (point: LatLng) => void;
   center?: LatLng;
   height?: number;
+  /** Texto de ajuda no lugar do padrão (que fala de ocorrência). */
+  hint?: string;
 };
 
 /**
  * Mapa pequeno para ajustar o ponto de uma ocorrência: arraste o marcador ou toque no mapa.
  * O ponto escolhido é o real (só a API o vê); no mapa público aparece o ponto deslocado (MP-07).
  */
-export function PinPicker({ value, onChange, center, height = MAP_HEIGHT }: Props) {
+export function PinPicker({ value, onChange, center, height = MAP_HEIGHT, hint }: Props) {
   const mapRef = useRef<MapCanvasRef>(null);
   // O último ponto escolhido aqui: quando o valor volta igual, não recentraliza (o usuário já está vendo).
   const lastPicked = useRef<LatLng | null>(value);
@@ -56,9 +58,9 @@ export function PinPicker({ value, onChange, center, height = MAP_HEIGHT }: Prop
       <View className="flex-row items-start gap-2">
         <MapPin size={14} color={colors.brand} />
         <Text className="flex-1 font-sans text-xs text-muted-foreground">
-          {value
+          {hint ?? (value
             ? "Arraste o marcador ou toque no mapa para ajustar o local. Para os outros, o mapa mostra só uma região aproximada (~150 m)."
-            : "Toque na rua onde o pet foi visto para marcar o local."}
+            : "Toque na rua onde o pet foi visto para marcar o local.")}
         </Text>
       </View>
     </View>

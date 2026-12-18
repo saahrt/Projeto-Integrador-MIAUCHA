@@ -4,6 +4,7 @@ import type { LocationResult } from "@/features/location/currentLocation";
 import type { ChatClient } from "../chatClient";
 import { createLocalChatRealtime } from "../chatRealtime";
 import { ConversationScreen } from "../ConversationScreen";
+import { openConversation } from "../openConversation";
 
 const now = new Date(2026, 10, 20, 18, 0);
 const at = (minute: number) => new Date(2026, 10, 20, 14, minute).toISOString();
@@ -70,6 +71,13 @@ async function setup(o: Overrides = {}) {
 jest.setTimeout(15_000);
 
 describe("ConversationScreen", () => {
+  it("marca a conversa como aberta enquanto está na tela (para não notificar mensagens dela)", async () => {
+    await setup();
+    expect(openConversation.current()).toBe("c1");
+    await screen.unmount();
+    expect(openConversation.current()).toBeNull();
+  });
+
   it("mostra o pseudônimo, o pet, o aviso contra golpes e as mensagens; marca como lida ao abrir", async () => {
     const { client, handlers } = await setup();
     expect(screen.getByText("Sobre o pet: Thor")).toBeOnTheScreen();

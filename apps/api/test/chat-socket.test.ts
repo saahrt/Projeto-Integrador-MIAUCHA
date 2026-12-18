@@ -109,7 +109,7 @@ describe("tempo real (CH-03)", () => {
   });
 });
 
-describe("push para quem está offline (CH-04)", () => {
+describe("push de mensagem nova (CH-04)", () => {
   it("destinatário sem socket conectado recebe push com o pseudônimo e um trecho", async () => {
     const { author, other, conversation } = await conversationPair(ctx);
     await other.sendText(conversation.id, "Oi! Me chama no 11 98765-4321");
@@ -126,19 +126,12 @@ describe("push para quem está offline (CH-04)", () => {
     expect(JSON.stringify(push)).not.toContain(other.name);
   });
 
-  it("destinatário conectado não recebe push", async () => {
-    const { author, other, conversation } = await conversationPair(ctx);
-    await connect(author);
-    await other.sendText(conversation.id, "online");
-    expect(ctx.chatPush.sent.filter((p) => p.data.conversationId === conversation.id)).toEqual([]);
-  });
-
-  it("depois que desconecta volta a receber push", async () => {
+  it("destinatário com o app aberto também recebe push (o app esconde se a conversa já estiver na tela)", async () => {
+    // O socket fica conectado com o app em segundo plano ou em outra tela: só o push avisa nesses casos.
     const { author, other, conversation } = await conversationPair(ctx);
     const socket = await connect(author);
-    socket.close();
-    await wait(200);
-    await other.sendText(conversation.id, "voltei");
+    await other.sendText(conversation.id, "online");
     expect(ctx.chatPush.sent.filter((p) => p.data.conversationId === conversation.id)).toHaveLength(1);
+    socket.close();
   });
 });
