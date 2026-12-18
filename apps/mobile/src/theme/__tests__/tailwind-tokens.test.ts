@@ -24,4 +24,14 @@ describe("tailwind.config usa os tokens do packages/shared", () => {
       "ui-extrabold": [fonts.extrabold],
     });
   });
+
+  it("o web.css só usa cores dos tokens (o fundo da página igual ao `background` do app)", () => {
+    const { readFileSync } = jest.requireActual<{ readFileSync(path: string, enc: "utf8"): string }>("fs");
+    const css = readFileSync(expect.getState().testPath!.replace(/theme[\\/]__tests__[\\/].*$/, "lib/web.css"), "utf8");
+    const tokens = new Set(Object.values(colors).map((c) => c.toLowerCase()));
+    const used = css.match(/#[0-9a-fA-F]{6}\b/g) ?? [];
+    expect(used.length).toBeGreaterThan(0);
+    expect(used.filter((c) => !tokens.has(c.toLowerCase()))).toEqual([]);
+    expect(css).toMatch(new RegExp(`background: ${colors.background}`, "i"));
+  });
 });

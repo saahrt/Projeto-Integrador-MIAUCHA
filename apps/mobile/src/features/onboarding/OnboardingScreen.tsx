@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { Bell, MessageCircle, Plus } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors } from "@miaucha/shared";
-import { AppLogo, PrimaryButton } from "@/components";
+import { AppLogo, PrimaryButton, PressableBox } from "@/components";
 import { centered } from "@/lib/layout";
 
 export const ONBOARDING_SLIDES = [
@@ -40,14 +40,14 @@ export function OnboardingScreen({ onDone }: { onDone: () => void }) {
     <View className="flex-1 bg-white" style={{ paddingHorizontal: 24, paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24 }}>
       <View style={[centered(520), { flex: 1 }]}>
       <View className="flex-row justify-end">
-        <Pressable
+        <PressableBox
           accessibilityRole="button"
           accessibilityLabel="Pular"
           onPress={onDone}
           style={({ pressed }) => ({ minHeight: 44, minWidth: 64, alignItems: "center", justifyContent: "center", borderRadius: 22, opacity: pressed ? 0.6 : 1 })}
         >
           <Text className="font-ui-semibold text-base text-muted-foreground">Pular</Text>
-        </Pressable>
+        </PressableBox>
       </View>
 
       <View className="flex-1 items-center justify-center gap-6">
@@ -75,14 +75,14 @@ export function OnboardingScreen({ onDone }: { onDone: () => void }) {
           <PrimaryButton title="Próximo" arrow onPress={() => setIndex(index + 1)} />
         )}
         {index > 0 ? (
-          <Pressable
+          <PressableBox
             accessibilityRole="button"
             accessibilityLabel="Voltar"
             onPress={() => setIndex(index - 1)}
             style={({ pressed }) => ({ minHeight: 44, alignSelf: "center", paddingHorizontal: 16, justifyContent: "center", opacity: pressed ? 0.6 : 1 })}
           >
             <Text className="font-ui-semibold text-sm text-muted-foreground">Voltar</Text>
-          </Pressable>
+          </PressableBox>
         ) : null}
       </View>
       </View>
