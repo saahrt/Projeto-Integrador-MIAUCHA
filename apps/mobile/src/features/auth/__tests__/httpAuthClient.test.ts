@@ -90,6 +90,28 @@ describe("createHttpAuthClient", () => {
       await expect(client.login({ email: "x", password: "y" })).rejects.toThrow("E-mail inválido");
     });
 
+    it("servidor não responde em 30 s → desiste com mensagem clara (a tela não fica carregando para sempre)", async () => {
+      jest.useFakeTimers();
+      try {
+        let aborted = false;
+        const fetch: FetchLike = (_url, init) =>
+          new Promise((_resolve, reject) => {
+            init.signal?.addEventListener("abort", () => {
+              aborted = true;
+              reject(Object.assign(new Error("Aborted"), { name: "AbortError" }));
+            });
+          });
+        const client = createHttpAuthClient({ baseUrl: "https://api.teste", storage: memoryStorage(), fetch });
+        const result = client.login({ email: "ana@exemplo.com", password: "segura123" });
+        const assertion = expect(result).rejects.toThrow("O servidor demorou para responder. Confira a internet e tente de novo em instantes.");
+        await jest.advanceTimersByTimeAsync(30_000);
+        await assertion;
+        expect(aborted).toBe(true);
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
     it("sem rede → mensagem de conexão", async () => {
       const { client } = setup({ "POST /auth/login": () => "network-error" });
       await expect(client.login({ email: "a@b.com", password: "x" })).rejects.toThrow(
@@ -289,6 +311,21 @@ describe("createHttpAuthClient", () => {
 
       expect(api.count("POST /auth/refresh")).toBe(1);
       expect(api.count("POST /me/consent")).toBe(4);
+    });
+  });
+
+  describe("deleteAccount (NF-01)", () => {
+    it("exclui a conta na API e apaga a sessão local", async () => {
+      const { client, api, storage } = setup({ "DELETE /me": () => ({ status: 204 }) }, stored);
+      await client.deleteAccount();
+      expect(api.calls).toHaveLength(1);
+      expect(storage.current).toBeNull();
+    });
+
+    it("se a API falhar, a sessão continua (a conta não foi excluída) e a mensagem chega", async () => {
+      const { client, storage } = setup({ "DELETE /me": () => ({ status: 503, body: { message: "Não foi possível excluir a conta agora." } }) }, stored);
+      await expect(client.deleteAccount()).rejects.toThrow("Não foi possível excluir a conta agora.");
+      expect(storage.current).not.toBeNull();
     });
   });
 

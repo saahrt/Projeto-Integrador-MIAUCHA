@@ -125,6 +125,18 @@ describe("pushStatusMessage", () => {
   });
 });
 
+describe("pushStatusMessage sem internet", () => {
+  it.each([
+    'Error encountered while fetching Expo token: Error: fetch failed: java.net.UnknownHostException: Unable to resolve host "exp.host": No address associated with hostname.',
+    "TypeError: Network request failed",
+    "java.net.SocketTimeoutException: timeout",
+  ])("erro de rede não aparece cru: %s", (detail) => {
+    const expected = "Sem conexão com a internet: as notificações serão ativadas quando a conexão voltar. Os alertas continuam aparecendo na aba Alertas.";
+    expect(pushStatusMessage({ kind: "error", step: "token", detail })).toBe(expected);
+    expect(pushStatusMessage({ kind: "error", step: "register", detail })).toBe(expected);
+  });
+});
+
 describe("notificationTarget (AL-08)", () => {
   it("tira o id da ocorrência (e do alerta) do data do push", () => {
     expect(notificationTarget({ occurrenceId: "o1", alertId: "a1" })).toEqual({ occurrenceId: "o1", alertId: "a1" });

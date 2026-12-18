@@ -49,6 +49,7 @@ describe("createWebGoogleSignIn", () => {
       },
       newNonce: () => "n1",
       pollMs: 10,
+      closeGraceMs: 100,
     });
     const send = (e: { origin: string; data: unknown }) => listeners.slice().forEach((l) => l(e));
     return { signIn, open, send, listeners };
@@ -65,6 +66,17 @@ describe("createWebGoogleSignIn", () => {
     await expect(pending).resolves.toBe(token);
     expect(popup.close).toHaveBeenCalled();
     expect(listeners).toHaveLength(0);
+  });
+
+  it("a janela fecha um instante antes da mensagem chegar → ainda resolve com o token (não é cancelamento)", async () => {
+    const popup = { closed: false, close: jest.fn() };
+    const { signIn, send } = setup({ popup });
+    const pending = signIn.getIdToken();
+    const token = jwt({ nonce: "n1" });
+    popup.closed = true;
+    await new Promise((r) => setTimeout(r, 30)); // algumas conferências do popup (a cada 10 ms) já viram a janela fechada
+    send({ origin: "http://localhost:8081", data: { type: "miaucha-google", hash: `#id_token=${token}` } });
+    await expect(pending).resolves.toBe(token);
   });
 
   it("navegador bloqueou o popup → explica como liberar", async () => {
