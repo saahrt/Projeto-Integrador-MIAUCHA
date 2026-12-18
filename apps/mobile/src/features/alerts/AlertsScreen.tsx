@@ -4,7 +4,7 @@ import { Image } from "expo-image";
 import { BellRing, Clock, CloudOff, MapPin, SlidersHorizontal } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, elevation, speciesLabel, formatApproxDistance, formatTimeAgo, type AlertItem } from "@miaucha/shared";
-import { AppLogo, EmptyState, FilterChips, MISSING_REGION, SkeletonList, SpeciesIcon, StatusBadge, TabHeader } from "@/components";
+import { AppLogo, EmptyState, FilterChips, MISSING_REGION, SkeletonList, SpeciesIcon, StatusBadge, TabHeader, PressableBox } from "@/components";
 import type { AlertsClient } from "./alertsClient";
 import { centered, READING_MAX_WIDTH } from "@/lib/layout";
 
@@ -101,7 +101,7 @@ export function AlertsScreen({ client, onOpen, onOpenPreferences, pushNotice, re
         title="Alertas"
         subtitle="Pets desaparecidos próximos a você"
         right={
-          <Pressable
+          <PressableBox
             accessibilityRole="button"
             accessibilityLabel="Preferências de alerta"
             onPress={onOpenPreferences}
@@ -112,12 +112,12 @@ export function AlertsScreen({ client, onOpen, onOpenPreferences, pushNotice, re
               gap: 6,
               borderRadius: 14,
               paddingHorizontal: 14,
-              backgroundColor: pressed ? colors.border : colors.muted,
+              backgroundColor: pressed ? colors.brandSoft : colors.white,
             })}
           >
             <SlidersHorizontal size={16} color={colors.foreground} />
             <Text className="font-ui-bold text-sm text-foreground">Preferências</Text>
-          </Pressable>
+          </PressableBox>
         }
       >
         <FilterChips options={FILTERS} value={filter} onChange={setFilter} />

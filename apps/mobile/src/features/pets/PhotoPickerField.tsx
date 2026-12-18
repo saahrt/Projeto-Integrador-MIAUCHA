@@ -74,7 +74,7 @@ export function PhotoPickerField({ photos, onChange, onPickPhotos, max, existing
         ) : null}
       </View>
       <Text className="mt-2 font-sans text-xs text-muted-foreground">JPG, PNG ou WebP, até 10 MB, no máximo {max} fotos</Text>
-      {photoError ? <Text className="mt-1 font-ui-semibold text-xs text-lost">{photoError}</Text> : null}
+      {photoError ? <Text className="mt-1 font-ui-semibold text-xs text-lost-deep">{photoError}</Text> : null}
     </View>
   );
 }
