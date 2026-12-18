@@ -44,6 +44,8 @@ Com um serviço só, deixe o `RENDER_DEPLOY_HOOK_URL` só no ambiente `prod`: em
 | `dev` | hook do `miaucha-api-dev` (ou vazio) | `https://miaucha-api-dev.onrender.com` (ou a de prod) | `preview` |
 | `prod` | hook do `miaucha-api` | `https://miaucha-api.onrender.com` | `production` |
 
+Nos dois ambientes, crie também a variável `GOOGLE_WEB_CLIENT_ID` com o Client ID Web do Google (o mesmo do `eas.json`). Sem ela, o botão "Continuar com Google" some no app depois da atualização.
+
 Em `prod`, ligue **Required reviewers**: o deploy espera alguém aprovar no GitHub antes de subir.
 
 ### 4. Builds
@@ -66,3 +68,9 @@ O `runtimeVersion` usa a política `fingerprint`: muda sozinho quando algo nativ
 - Mudou algo nativo → gere um build novo (`eas-build.yml` ou o comando acima) e instale.
 
 O perfil `development` (dev client) carrega o JS do Metro local e não usa o EAS Update.
+
+## Como a atualização chega ao aparelho
+
+O APK traz embutido o JavaScript do commit em que foi gerado. Ao abrir, o `expo-updates` procura uma atualização do canal e baixa em segundo plano. O `ApplyUpdates` (`apps/mobile/src/features/updates/ApplyUpdates.tsx`) reinicia o app assim que o download termina, com o aviso "Atualizando o Miaucha...". Sem ele, a atualização só entrava na abertura seguinte, e uma instalação nova abria primeiro no código antigo.
+
+O `ApplyUpdates` só existe nos APKs gerados depois dele. Um APK mais antigo ainda abre uma vez no código embutido antes de aplicar a atualização; para quem vai instalar do zero (apresentação, banca), gere um build novo.

@@ -8,7 +8,8 @@ import { RESEND_COOLDOWN_SECONDS } from "./ForgotPasswordForm";
 type Props = {
   email: string;
   onSubmit: (code: string) => void;
-  onResend: () => void | Promise<void>;
+  /** Devolve se o código foi reenviado: só então avisa e começa a contagem. */
+  onResend: () => Promise<boolean>;
   loading?: boolean;
   serverError?: string;
 };
@@ -23,8 +24,9 @@ export function VerifyEmailForm({ email, onSubmit, onResend, loading, serverErro
   useEffect(() => cooldown.start(), []); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function resend() {
+    setResent(false);
+    if (!(await onResend())) return;
     cooldown.start();
-    await onResend();
     setResent(true);
   }
 
@@ -36,7 +38,7 @@ export function VerifyEmailForm({ email, onSubmit, onResend, loading, serverErro
         </Text>
         <Text className="font-sans text-xs leading-4 text-muted-foreground">Não chegou? Confira a caixa de spam e as abas Promoções ou Atualizações.</Text>
         {resent ? (
-          <Text accessibilityLiveRegion="polite" className="mt-1 font-ui-bold text-xs text-brand">
+          <Text accessibilityLiveRegion="polite" className="mt-1 font-ui-bold text-xs text-brand-deep">
             Enviamos um novo código. Use sempre o mais recente.
           </Text>
         ) : null}

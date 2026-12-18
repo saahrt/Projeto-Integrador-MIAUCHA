@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import type { PublicOccurrence } from "@miaucha/shared";
+import { colors, type PublicOccurrence } from "@miaucha/shared";
 import { ProfileView } from "../ProfileView";
 
 const now = new Date("2026-11-20T12:00:00Z");
@@ -36,6 +36,7 @@ function props(overrides: Partial<Parameters<typeof ProfileView>[0]> = {}) {
     onOpenPrivacy: jest.fn(),
     onOpenHelp: jest.fn(),
     onLogout: jest.fn(),
+    onDeleteAccount: jest.fn(),
     ...overrides,
   };
 }
@@ -48,6 +49,12 @@ describe("ProfileView (aba Perfil)", () => {
     expect(screen.getByLabelText("2 pets")).toBeOnTheScreen();
     expect(screen.getByLabelText("3 ocorrências")).toBeOnTheScreen();
     expect(screen.queryByText(/@/)).toBeNull();
+  });
+
+  it("cabeçalho na faixa laranja da marca (visual original), com o nome em branco", async () => {
+    await render(<ProfileView {...props()} />);
+    expect(screen.getByTestId("profile-header")).toHaveStyle({ backgroundColor: colors.brand });
+    expect(screen.getByRole("header", { name: "Ana Souza" })).toHaveStyle({ color: colors.white });
   });
 
   it("sem o perfil ainda: contadores com traço", async () => {
@@ -92,6 +99,20 @@ describe("ProfileView (aba Perfil)", () => {
     expect(p.onOpenHelp).toHaveBeenCalled();
     await fireEvent.press(screen.getByRole("button", { name: "Sair da conta" }));
     expect(p.onLogout).toHaveBeenCalled();
+  });
+
+  it("excluir conta (NF-01): chama a ação, trava enquanto exclui e mostra o erro", async () => {
+    const p = props();
+    const view = await render(<ProfileView {...p} />);
+    await fireEvent.press(screen.getByRole("button", { name: "Excluir conta" }));
+    expect(p.onDeleteAccount).toHaveBeenCalledTimes(1);
+
+    await view.rerender(<ProfileView {...p} deletingAccount />);
+    await fireEvent.press(screen.getByRole("button", { name: "Excluindo conta..." }));
+    expect(p.onDeleteAccount).toHaveBeenCalledTimes(1);
+
+    await view.rerender(<ProfileView {...p} accountError="Tente de novo em instantes." />);
+    expect(screen.getByText("Tente de novo em instantes.")).toBeOnTheScreen();
   });
 
   it("mantém o card Meus Pets", async () => {
