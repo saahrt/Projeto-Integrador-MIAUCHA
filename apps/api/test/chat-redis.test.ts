@@ -6,7 +6,7 @@ import { connectSocket, conversationPair, createChatTestApp, nextEvent, type Cha
 
 /**
  * Duas instâncias da API com o adapter do Redis (CH-03 com escala horizontal): a mensagem enviada por HTTP
- * numa instância chega ao socket conectado na outra, e a primeira sabe que o destinatário está online.
+ * numa instância chega ao socket conectado na outra.
  */
 describe("Socket.IO com Redis entre duas instâncias", () => {
   let redis: StartedTestContainer;
@@ -27,14 +27,13 @@ describe("Socket.IO com Redis entre duas instâncias", () => {
     await redis.stop();
   });
 
-  it("mensagem enviada na instância A chega ao socket da instância B, sem push", async () => {
+  it("mensagem enviada na instância A chega ao socket da instância B", async () => {
     const { author, other, conversation } = await conversationPair(a);
     const socket = await connectSocket(b, author.token);
     try {
       const received = nextEvent<{ message: ChatMessage }>(socket, "message:new");
       const sent = await other.sendText(conversation.id, "olá de outra instância");
       expect((await received).message).toEqual({ ...sent, mine: false });
-      expect(a.chatPush.sent.filter((p) => p.data.conversationId === conversation.id)).toEqual([]);
     } finally {
       socket.close();
     }

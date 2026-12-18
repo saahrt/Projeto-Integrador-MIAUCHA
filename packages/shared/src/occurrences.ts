@@ -1,12 +1,15 @@
 import { isValidLatLng } from "./geo";
 import { MAX_PET_PHOTOS } from "./pets";
 import { OCCURRENCE_TYPES, type OccurrenceType } from "./theme";
+import { SEX_MESSAGE, isPetSex, type PetSex } from "./sex";
 import { SPECIES_MESSAGE, isSpecies, type Species } from "./species";
 
 /** Dados de uma nova ocorrência. `lat`/`lng` são o ponto real: só a API os vê; nunca saem dela (MP-07). */
 export type OccurrenceInput = {
   type: OccurrenceType;
   species: Species;
+  /** Opcional (versões antigas do app); a API grava "unknown" quando falta. */
+  sex?: PetSex;
   petName: string;
   breed: string;
   color: string;
@@ -25,7 +28,7 @@ export type OccurrenceInput = {
  * Edição pelo autor. O tipo não muda. `location` só vem quando o autor escolheu um local novo: o app
  * conhece só o ponto público, e reenviá-lo trocaria o ponto exato por um já deslocado.
  */
-export type OccurrenceUpdate = Pick<OccurrenceInput, "species" | "petName" | "breed" | "color" | "description" | "approxAddress"> & {
+export type OccurrenceUpdate = Pick<OccurrenceInput, "species" | "sex" | "petName" | "breed" | "color" | "description" | "approxAddress"> & {
   location?: { lat: number; lng: number };
 };
 
@@ -56,6 +59,7 @@ export function validateOccurrence(input: OccurrenceInput): OccurrenceErrors {
   const errors: OccurrenceErrors = {};
   if (!(OCCURRENCE_TYPES as readonly string[]).includes(input.type)) errors.type = OCCURRENCE_MESSAGES.type;
   if (!isSpecies(input.species)) errors.species = OCCURRENCE_MESSAGES.species;
+  if (input.sex !== undefined && !isPetSex(input.sex)) errors.sex = SEX_MESSAGE;
   // Quem perdeu sabe o nome; quem avistou ou encontrou normalmente não.
   if (input.type === "lost" && !text(input.petName)) errors.petName = OCCURRENCE_MESSAGES.petName;
   for (const field of Object.keys(LIMITS) as (keyof typeof LIMITS)[]) {

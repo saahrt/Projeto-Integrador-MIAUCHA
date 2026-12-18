@@ -20,6 +20,7 @@ function occ(id: string, lat: number, lng: number, extra: Partial<PublicOccurren
     id,
     type: "lost",
     species: "dog",
+    sex: "unknown",
     petName: id,
     breed: null,
     color: null,

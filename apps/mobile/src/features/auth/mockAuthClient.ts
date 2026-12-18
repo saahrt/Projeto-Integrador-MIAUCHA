@@ -51,6 +51,10 @@ export function createMockAuthClient(): AuthClient {
       await wait(200);
       if (user) user = { ...user, hasConsent: true };
     },
+    async deleteAccount() {
+      await wait();
+      user = null;
+    },
     async logout() {
       user = null;
     },

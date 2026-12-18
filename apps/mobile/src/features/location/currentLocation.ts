@@ -39,7 +39,21 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
  * Nunca lança: a tela decide o que mostrar a partir do status.
  * Precisão "Balanced" (~100 m) basta: o ponto público é deslocado ~150 m de qualquer jeito.
  */
-export function createLocationProvider(api: LocationApi = Location, { timeoutMs = 15_000, ask = true } = {}) {
+/** Posição que o sistema já tem e que ainda serve sem ler o GPS de novo. */
+const RECENT_MAX_AGE_MS = 2 * 60 * 1000;
+/** Quanto tempo uma posição lida aqui vale para as próximas telas (Início → Mapa → Serviços). */
+const CACHE_MS = 60 * 1000;
+
+export function createLocationProvider(
+  api: LocationApi = Location,
+  { timeoutMs = 8_000, ask = true, now = () => Date.now() }: { timeoutMs?: number; ask?: boolean; now?: () => number } = {},
+) {
+  let cached: { coords: LatLng; at: number } | null = null;
+  const keep = (coords: LatLng): LocationResult => {
+    cached = { coords, at: now() };
+    return { status: "ok", coords };
+  };
+
   return async (): Promise<LocationResult> => {
     try {
       // `ask: false`: tarefas que rodam sozinhas (ex.: região dos alertas) nunca abrem o diálogo do sistema.
@@ -51,14 +65,22 @@ export function createLocationProvider(api: LocationApi = Location, { timeoutMs 
     } catch {
       return { status: "denied", canAskAgain: true };
     }
+    // Ler o GPS leva segundos (dentro de casa, às vezes até desistir): a posição de há pouco serve.
+    if (cached && now() - cached.at < CACHE_MS) return { status: "ok", coords: cached.coords };
     try {
-      return { status: "ok", coords: toLatLng(await withTimeout(api.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }), timeoutMs)) };
+      const recent = await api.getLastKnownPositionAsync({ maxAge: RECENT_MAX_AGE_MS });
+      if (recent) return keep(toLatLng(recent));
+    } catch {
+      // segue para o GPS
+    }
+    try {
+      return keep(toLatLng(await withTimeout(api.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }), timeoutMs)));
     } catch {
       // GPS desligado ou sem sinal: a última posição conhecida (até 10 min) ainda serve.
     }
     try {
       const last = await api.getLastKnownPositionAsync({ maxAge: LAST_KNOWN_MAX_AGE_MS });
-      if (last) return { status: "ok", coords: toLatLng(last) };
+      if (last) return keep(toLatLng(last));
     } catch {
       // segue para unavailable
     }

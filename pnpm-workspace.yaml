@@ -17,3 +17,7 @@ minimumReleaseAgeExclude:
   - expo@58.0.26
   - expo-router@58.0.32
   - jest-expo@58.0.15
+# Segurança: o Socket.IO 4.8.4 ainda puxa ws < 8.23.0 (GHSA-37g9-w4hg-h9qr: DoS por memória via pongs).
+# Remova quando socket.io-adapter e engine.io-client trouxerem ws >= 8.23.0 sozinhos.
+overrides:
+  "ws@>=8.0.0 <8.23.0": "^8.23.0"

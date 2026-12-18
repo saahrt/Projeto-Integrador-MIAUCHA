@@ -21,7 +21,8 @@ export function directionsOptions({ lat, lng }: LatLng, platform: string) {
   return platform === "ios" ? [{ label: "Apple Maps", url: `https://maps.apple.com/?daddr=${at}` }, ...options] : options;
 }
 
-export function openDirections(point: LatLng, { platform, alert, openURL }: Deps) {
+/** `exact`: destino é o endereço de um estabelecimento (público), não a região aproximada de uma ocorrência. */
+export function openDirections(point: LatLng, { platform, alert, openURL }: Deps, { exact = false }: { exact?: boolean } = {}) {
   const buttons: AlertButton[] = directionsOptions(point, platform).map(({ label, url }) => ({
     text: label,
     onPress: () =>
@@ -29,7 +30,8 @@ export function openDirections(point: LatLng, { platform, alert, openURL }: Deps
         alert("Não foi possível abrir o mapa", "Confira se há um app de mapas ou um navegador instalado.", [{ text: "OK" }]),
       ),
   }));
-  alert("Como chegar", "O destino é a região aproximada do registro, não o ponto exato.", [
+  const message = exact ? "Escolha o app de mapas para chegar ao endereço." : "O destino é a região aproximada do registro, não o ponto exato.";
+  alert("Como chegar", message, [
     ...buttons,
     { text: "Cancelar", style: "cancel" },
   ]);
@@ -45,11 +47,11 @@ type DeviceApis = {
  * "Como chegar" com as APIs do aparelho. Chama `Linking.openURL` pelo próprio objeto: passar o método
  * solto (`openURL: Linking.openURL`) perde o `this` e quebra com "_validateURL of undefined".
  */
-export function createDeviceDirections({ Linking, Alert, Platform }: DeviceApis) {
+export function createDeviceDirections({ Linking, Alert, Platform }: DeviceApis, options: { exact?: boolean } = {}) {
   return (point: LatLng) =>
     openDirections(point, {
       platform: Platform.OS,
       alert: (title, message, buttons) => Alert.alert(title, message, buttons),
       openURL: (url) => Linking.openURL(url),
-    });
+    }, options);
 }

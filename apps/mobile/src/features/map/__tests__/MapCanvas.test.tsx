@@ -19,6 +19,14 @@ describe("MapCanvas (mapa MapLibre com mapas do OpenStreetMap)", () => {
     expect(map.props.touchPitch).toBe(false);
   });
 
+  it("interactive={false}: mapa parado (sem arrastar nem zoom), para prévias dentro de telas que rolam", async () => {
+    await render(<MapCanvas initialRegion={sp} />);
+    expect(screen.getByTestId("map-view").props.dragPan).not.toBe(false);
+    await screen.rerender(<MapCanvas initialRegion={sp} interactive={false} />);
+    const map = screen.getByTestId("map-view");
+    expect(map.props).toMatchObject({ dragPan: false, touchZoom: false, doubleTapZoom: false, doubleTapHoldZoom: false });
+  });
+
   it("abre mostrando a região inicial", async () => {
     await render(<MapCanvas initialRegion={sp} />);
     expect(screen.getByTestId("map-camera").props.initialViewState).toEqual({ bounds: regionToBounds(sp) });

@@ -5,6 +5,12 @@ import { PetDetails } from "../PetDetails";
 import { PetForm } from "../PetForm";
 import type { PickedPhoto } from "../photos";
 
+// A barra de status vira um Text com o estilo pedido, para o teste ler qual a tela escolheu.
+jest.mock("expo-status-bar", () => {
+  const { Text } = jest.requireActual<typeof import("react-native")>("react-native");
+  return { StatusBar: ({ style }: { style: string }) => <Text testID="status-bar">{style}</Text> };
+});
+
 describe("PetForm", () => {
   async function setup(picks: PickedPhoto[][] = []) {
     const onSubmit = jest.fn();
@@ -20,7 +26,16 @@ describe("PetForm", () => {
     await fireEvent.changeText(screen.getByLabelText("Raça"), " Persa ");
     await fireEvent.press(screen.getByRole("button", { name: "Salvar pet" }));
 
-    expect(onSubmit).toHaveBeenCalledWith({ name: "Mia", species: "cat", breed: "Persa", color: "", approxAge: "" }, [], []);
+    expect(onSubmit).toHaveBeenCalledWith({ name: "Mia", species: "cat", sex: "unknown", breed: "Persa", color: "", approxAge: "" }, [], []);
+  });
+
+  it("sexo: macho, fêmea ou não sei (começa em \"Não sei\")", async () => {
+    const { onSubmit } = await setup();
+    expect(screen.getByRole("button", { name: "Não sei" })).toBeSelected();
+    await fireEvent.press(screen.getByRole("button", { name: "Fêmea" }));
+    await fireEvent.changeText(screen.getByLabelText("Nome do pet"), "Mel");
+    await fireEvent.press(screen.getByRole("button", { name: "Salvar pet" }));
+    expect(onSubmit.mock.calls[0][0].sex).toBe("female");
   });
 
   it("começa com Cão selecionado", async () => {
@@ -69,7 +84,7 @@ describe("PetForm", () => {
 });
 
 describe("PetForm em modo edição", () => {
-  const initial = { name: "Thor", species: "dog" as const, breed: "Golden", color: "", approxAge: "3 anos" };
+  const initial = { name: "Thor", species: "dog" as const, sex: "male" as const, breed: "Golden", color: "", approxAge: "3 anos" };
   const saved = [
     { id: "f1", url: "https://x/1.jpg" },
     { id: "f2", url: "https://x/2.jpg" },
@@ -102,8 +117,8 @@ describe("PetForm em modo edição", () => {
 
 describe("MyPetsCard", () => {
   const pets: MyPet[] = [
-    { id: "1", name: "Thor", species: "dog", breed: "Golden Retriever", color: null, approxAge: null, photos: [{ id: "f", url: "https://x/f.jpg" }] },
-    { id: "2", name: "Mia", species: "cat", breed: null, color: null, approxAge: null, photos: [] },
+    { id: "1", name: "Thor", species: "dog", sex: "unknown", breed: "Golden Retriever", color: null, approxAge: null, photos: [{ id: "f", url: "https://x/f.jpg" }] },
+    { id: "2", name: "Mia", species: "cat", sex: "unknown", breed: null, color: null, approxAge: null, photos: [] },
   ];
 
   it("lista nome e raça dos pets", async () => {
@@ -142,10 +157,18 @@ describe("MyPetsCard", () => {
 });
 
 describe("PetDetails", () => {
+  it("barra de status: ícones claros sobre a foto, escuros sem foto (fundo claro)", async () => {
+    await render(<PetDetails pet={{ id: "1", name: "Thor", species: "dog", sex: "unknown", breed: null, color: null, approxAge: null, photos: [{ id: "f", url: "https://x/f.jpg" }] }} onBack={jest.fn()} />);
+    expect(screen.getByTestId("status-bar").props.children).toBe("light");
+    await render(<PetDetails pet={{ id: "1", name: "Thor", species: "dog", sex: "unknown", breed: null, color: null, approxAge: null, photos: [] }} onBack={jest.fn()} />);
+    expect(screen.getByTestId("status-bar").props.children).toBe("dark");
+  });
+
   const thor: MyPet = {
     id: "1",
     name: "Thor",
     species: "dog",
+    sex: "male",
     breed: "Golden Retriever",
     color: "Dourado",
     approxAge: "3 anos",
@@ -162,12 +185,13 @@ describe("PetDetails", () => {
     expect(screen.getByLabelText("Foto 1 de 2 de Thor")).toBeOnTheScreen();
     expect(screen.getByLabelText("Foto 2 de 2 de Thor")).toBeOnTheScreen();
     expect(screen.getByText("Cão")).toBeOnTheScreen();
+    expect(screen.getByText("Macho")).toBeOnTheScreen();
     expect(screen.getByText("3 anos")).toBeOnTheScreen();
   });
 
   it("campos vazios aparecem como 'Não informado' e, sem foto, mostra o ícone da espécie", async () => {
-    await render(<PetDetails pet={{ ...thor, species: "cat", breed: null, color: null, approxAge: null, photos: [] }} onBack={jest.fn()} />);
-    expect(screen.getAllByText("Não informado")).toHaveLength(3);
+    await render(<PetDetails pet={{ ...thor, species: "cat", sex: "unknown", breed: null, color: null, approxAge: null, photos: [] }} onBack={jest.fn()} />);
+    expect(screen.getAllByText("Não informado")).toHaveLength(4);
     expect(screen.getByLabelText("Thor ainda não tem foto")).toBeOnTheScreen();
     expect(screen.getByText("Gato")).toBeOnTheScreen();
   });

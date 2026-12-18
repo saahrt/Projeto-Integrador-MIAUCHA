@@ -100,9 +100,9 @@ export default function NewOccurrence() {
             onPickPhotos={pickPhotos}
             initial={
               pet
-                ? { type: "lost", species: pet.species, petName: pet.name, breed: pet.breed ?? "", color: pet.color ?? "" }
+                ? { type: "lost", species: pet.species, sex: pet.sex, petName: pet.name, breed: pet.breed ?? "", color: pet.color ?? "" }
                 : lost
-                  ? { type: "seen", species: lost.species, petName: lost.petName ?? "", breed: lost.breed ?? "", color: lost.color ?? "" }
+                  ? { type: "seen", species: lost.species, sex: lost.sex, petName: lost.petName ?? "", breed: lost.breed ?? "", color: lost.color ?? "" }
                   : undefined
             }
             sightingOf={lost ? { id: lost.id, petName: lost.petName ?? "este pet" } : undefined}

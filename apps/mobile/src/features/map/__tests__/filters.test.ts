@@ -16,6 +16,7 @@ const base: PublicOccurrence = {
   id: "o1",
   type: "lost",
   species: "dog",
+  sex: "unknown",
   petName: "Thor",
   breed: null,
   color: null,

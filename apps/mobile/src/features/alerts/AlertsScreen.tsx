@@ -4,7 +4,7 @@ import { Image } from "expo-image";
 import { BellRing, Clock, CloudOff, MapPin, SlidersHorizontal } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, elevation, speciesLabel, formatApproxDistance, formatTimeAgo, type AlertItem } from "@miaucha/shared";
-import { AppLogo, EmptyState, FilterChips, MISSING_REGION, SkeletonList, SpeciesIcon, StatusBadge, TabHeader } from "@/components";
+import { AppLogo, EmptyState, FilterChips, MISSING_REGION, SkeletonList, SpeciesIcon, StatusBadge, TabHeader, PressableBox } from "@/components";
 import type { AlertsClient } from "./alertsClient";
 import { centered, READING_MAX_WIDTH } from "@/lib/layout";
 
@@ -101,7 +101,7 @@ export function AlertsScreen({ client, onOpen, onOpenPreferences, pushNotice, re
         title="Alertas"
         subtitle="Pets desaparecidos próximos a você"
         right={
-          <Pressable
+          <PressableBox
             accessibilityRole="button"
             accessibilityLabel="Preferências de alerta"
             onPress={onOpenPreferences}
@@ -112,12 +112,12 @@ export function AlertsScreen({ client, onOpen, onOpenPreferences, pushNotice, re
               gap: 6,
               borderRadius: 14,
               paddingHorizontal: 14,
-              backgroundColor: pressed ? colors.border : colors.muted,
+              backgroundColor: pressed ? colors.brandSoft : colors.white,
             })}
           >
             <SlidersHorizontal size={16} color={colors.foreground} />
             <Text className="font-ui-bold text-sm text-foreground">Preferências</Text>
-          </Pressable>
+          </PressableBox>
         }
       >
         <FilterChips options={FILTERS} value={filter} onChange={setFilter} />
@@ -184,16 +184,23 @@ function AlertCard({ alert: a, now = new Date(), onPress }: { alert: AlertItem; 
         )}
       </View>
       <View className="flex-1">
-        <View className="flex-row items-center justify-between gap-2">
+        <View testID="alert-card-header" className="flex-row items-center justify-between gap-2">
           <Text numberOfLines={1} className="flex-1 font-ui-extrabold text-base text-foreground">
             {title}
           </Text>
+          {/* "Novo" aqui, ao lado do selo: no fim da linha de distância ele saía do cartão. */}
+          {a.seenAt ? null : (
+            <View className="rounded-full bg-brand px-2 py-0.5">
+              <Text className="font-ui-extrabold text-xs text-white">Novo</Text>
+            </View>
+          )}
           <StatusBadge type={o.type} />
         </View>
         <Text testID="alert-card-details" numberOfLines={1} className="font-sans text-xs text-muted-foreground">
           {details}
         </Text>
-        <View className="mt-2 flex-row items-center gap-3">
+        {/* Quebra de linha quando a distância ("~2,6 km de onde sumiu") e o tempo não cabem juntos. */}
+        <View testID="alert-card-meta" className="mt-2 flex-row items-center gap-x-3 gap-y-1" style={{ flexWrap: "wrap" }}>
           <View className="flex-row items-center gap-1">
             <MapPin size={13} color={colors.brand} />
             <Text className="font-ui-bold text-xs text-foreground">{distance}</Text>
@@ -202,11 +209,6 @@ function AlertCard({ alert: a, now = new Date(), onPress }: { alert: AlertItem; 
             <Clock size={13} color={colors.mutedForeground} />
             <Text className="font-sans text-xs text-muted-foreground">{formatTimeAgo(new Date(a.createdAt), now)}</Text>
           </View>
-          {a.seenAt ? null : (
-            <View className="rounded-full bg-brand px-2 py-0.5">
-              <Text className="font-ui-extrabold text-xs text-white">Novo</Text>
-            </View>
-          )}
         </View>
         <Text testID="alert-card-address" numberOfLines={1} className="mt-1 font-sans text-xs text-muted-foreground">
           {o.approxAddress ?? MISSING_REGION}

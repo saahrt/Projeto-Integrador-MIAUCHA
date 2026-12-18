@@ -1,11 +1,12 @@
 import { ScrollView, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { AlertTriangle, Cake, ChevronLeft, Palette, PawPrint, Pencil } from "lucide-react-native";
+import { AlertTriangle, Cake, ChevronLeft, Palette, PawPrint, Pencil, VenusAndMars } from "lucide-react-native";
 import type { ReactNode } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { colors, speciesLabel, withAlpha, type MyPet } from "@miaucha/shared";
+import { colors, petSexLabel, speciesLabel, withAlpha, type MyPet } from "@miaucha/shared";
 import { Card, IconButton, PhotoCarousel, PrimaryButton, SpeciesIcon } from "@/components";
 import { centered, READING_MAX_WIDTH } from "@/lib/layout";
+import { StatusBar } from "expo-status-bar";
 
 const PHOTO_HEIGHT = 320;
 const NOT_INFORMED = "Não informado";
@@ -40,6 +41,8 @@ export function PetDetails({
 
   return (
     <ScrollView className="flex-1 bg-background" contentContainerStyle={{ ...centered(READING_MAX_WIDTH), paddingBottom: insets.bottom + 24 }}>
+      {/* Ícones claros sobre a foto; sem foto o topo é claro (vence o estilo da rota, que não sabe da foto). */}
+      <StatusBar style={pet.photos.length > 0 ? "light" : "dark"} />
       <View style={{ height: PHOTO_HEIGHT }} className="bg-muted">
         {pet.photos.length > 0 ? (
           <PhotoCarousel urls={pet.photos.map((p) => p.url)} label={pet.name} height={PHOTO_HEIGHT} />
@@ -76,6 +79,7 @@ export function PetDetails({
           label="Espécie"
           value={speciesLabel(pet.species)}
         />
+        <Info icon={<VenusAndMars size={18} color={colors.brand} />} label="Sexo" value={pet.sex === "unknown" ? null : petSexLabel(pet.sex)} />
         <Info icon={<PawPrint size={18} color={colors.brand} />} label="Raça" value={pet.breed} />
         <Info icon={<Palette size={18} color={colors.brand} />} label="Cor" value={pet.color} />
         <Info icon={<Cake size={18} color={colors.brand} />} label="Idade" value={pet.approxAge} />
