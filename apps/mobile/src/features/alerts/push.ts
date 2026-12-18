@@ -80,7 +80,13 @@ export async function registerForPush({
   return { kind: "registered", token };
 }
 
+/** Erros de conexão vêm do sistema em inglês e técnicos ("Unable to resolve host"): viram uma frase simples. */
+const NETWORK_ERROR = /UnknownHost|resolve host|Network request failed|fetch failed|SocketTimeout|timeout|ECONNREFUSED|ENOTFOUND/i;
+
 export function pushStatusMessage(status: PushStatus): string {
+  if (status.kind === "error" && NETWORK_ERROR.test(status.detail)) {
+    return "Sem conexão com a internet: as notificações serão ativadas quando a conexão voltar. Os alertas continuam aparecendo na aba Alertas.";
+  }
   switch (status.kind) {
     case "registered":
       return "Notificações ativas neste aparelho.";
@@ -106,6 +112,15 @@ export function pushStatusMessage(status: PushStatus): string {
 export type NotificationTarget = { occurrenceId: string; alertId?: string } | { conversationId: string };
 
 /** AL-08: o `data` do push traz o `occurrenceId` (e o `alertId`, para marcar como visto); CH-04 traz o `conversationId`. */
+export type NotificationPresentation = { shouldShowBanner: boolean; shouldShowList: boolean; shouldPlaySound: boolean; shouldSetBadge: boolean };
+
+/** Com o app aberto: mostra tudo, menos mensagem da conversa que já está na tela. */
+export function notificationPresentation(data: unknown, openConversationId: string | null): NotificationPresentation {
+  const target = notificationTarget(data);
+  const show = !(target && "conversationId" in target && target.conversationId === openConversationId);
+  return { shouldShowBanner: show, shouldShowList: show, shouldPlaySound: show, shouldSetBadge: false };
+}
+
 export function notificationTarget(data: unknown): NotificationTarget | null {
   const d = data as { occurrenceId?: unknown; alertId?: unknown; conversationId?: unknown } | null | undefined;
   if (typeof d?.conversationId === "string" && d.conversationId) return { conversationId: d.conversationId };

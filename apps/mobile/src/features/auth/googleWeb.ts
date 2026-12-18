@@ -59,9 +59,14 @@ type Deps = {
   newNonce: () => string;
   /** De quanto em quanto tempo confere se a pessoa fechou o popup. */
   pollMs?: number;
+  /**
+   * Quanto esperar depois de ver o popup fechado antes de dar como cancelado: a rota de retorno manda o
+   * token e fecha a janela na hora, e a mensagem pode chegar depois da conferência.
+   */
+  closeGraceMs?: number;
 };
 
-export function createWebGoogleSignIn({ clientId, origin, open, onMessage, newNonce, pollMs = 500 }: Deps): GoogleSignIn {
+export function createWebGoogleSignIn({ clientId, origin, open, onMessage, newNonce, pollMs = 500, closeGraceMs = 1500 }: Deps): GoogleSignIn {
   return {
     getIdToken() {
       return new Promise<string>((resolve, reject) => {
@@ -89,8 +94,11 @@ export function createWebGoogleSignIn({ clientId, origin, open, onMessage, newNo
             }
           });
         });
+        let closedAt: number | null = null;
         const watcher = setInterval(() => {
-          if (popup.closed) finish(() => reject(new Error(CANCELLED)));
+          if (!popup.closed) return;
+          closedAt ??= Date.now();
+          if (Date.now() - closedAt >= closeGraceMs) finish(() => reject(new Error(CANCELLED)));
         }, pollMs);
       });
     },

@@ -1,6 +1,6 @@
 import { BadRequestException, Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, Post, Query, UseGuards } from "@nestjs/common";
 import { SkipThrottle, ThrottlerGuard } from "@nestjs/throttler";
-import type { OccurrenceType, Species } from "@miaucha/shared";
+import type { OccurrenceType, Species, PetSex } from "@miaucha/shared";
 import { AccessTokenGuard, CurrentUserId } from "../auth/access-token.guard";
 import { num, str } from "../auth/body";
 import { OccurrencesService } from "./occurrences.service";
@@ -17,6 +17,7 @@ export class OccurrencesController {
     return this.occurrences.create(userId, {
       type: str(body, "type") as OccurrenceType,
       species: str(body, "species") as Species,
+      sex: (str(body, "sex") || undefined) as PetSex | undefined,
       petName: str(body, "petName"),
       breed: str(body, "breed"),
       color: str(body, "color"),
@@ -34,6 +35,7 @@ export class OccurrencesController {
     const has = (key: string) => (body as Record<string, unknown> | undefined)?.[key] !== undefined;
     return this.occurrences.update(userId, id, {
       species: str(body, "species") as Species,
+      sex: (str(body, "sex") || undefined) as PetSex | undefined,
       petName: str(body, "petName"),
       breed: str(body, "breed"),
       color: str(body, "color"),
@@ -68,6 +70,12 @@ export class OccurrencesController {
   @SkipThrottle()
   findOne(@CurrentUserId() userId: string, @Param("id") id: string) {
     return this.occurrences.findPublic(userId, id);
+  }
+
+  @Delete("occurrences/:id")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async remove(@CurrentUserId() userId: string, @Param("id") id: string) {
+    await this.occurrences.remove(userId, id);
   }
 
   @Post("occurrences/:id/resolve")

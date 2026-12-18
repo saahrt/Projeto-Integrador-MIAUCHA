@@ -47,7 +47,7 @@ describe("VerifyEmailForm: reenviar código", () => {
   it("o código acabou de ser enviado: reenviar só depois de 60 s, e avisa quando reenviou", async () => {
     jest.useFakeTimers();
     try {
-      const onResend = jest.fn(async () => {});
+      const onResend = jest.fn(async () => true);
       await render(<VerifyEmailForm email="ana@exemplo.com" onSubmit={jest.fn()} onResend={onResend} />);
       expect(screen.getByRole("button", { name: "Reenviar código em 60 s" })).toBeDisabled();
       await act(async () => jest.advanceTimersByTime(60_000));

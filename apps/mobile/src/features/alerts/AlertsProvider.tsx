@@ -1,18 +1,19 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AppState } from "react-native";
 import type { LatLng } from "@miaucha/shared";
+import { openConversation } from "@/features/chat/openConversation";
 import type { GetLocation } from "@/features/location/currentLocation";
 import type { AlertsClient } from "./alertsClient";
 import type { GeofencingAvailability } from "./geofencing";
 import { createLocationSync } from "./locationSync";
-import { notificationTarget, pushAvailability, pushStatusMessage, registerForPush, type NotificationsApi, type PushEnvironment, type PushStatus } from "./push";
+import { notificationPresentation, notificationTarget, pushAvailability, pushStatusMessage, registerForPush, type NotificationsApi, type PushEnvironment, type PushStatus, type NotificationPresentation } from "./push";
 
 type NotificationResponseLike = { notification: { request: { content: { data: unknown } } } };
 
 /** O que o app usa do expo-notifications (injetável nos testes). */
 export type NotificationsRuntime = NotificationsApi & {
   setNotificationHandler(handler: {
-    handleNotification: () => Promise<{ shouldShowBanner: boolean; shouldShowList: boolean; shouldPlaySound: boolean; shouldSetBadge: boolean }>;
+    handleNotification: (notification: { request: { content: { data: unknown } } }) => Promise<NotificationPresentation>;
   }): void;
   addNotificationResponseReceivedListener(listener: (response: NotificationResponseLike) => void): { remove(): void };
   getLastNotificationResponse(): NotificationResponseLike | null;
@@ -119,7 +120,7 @@ export function AlertsProvider({
       return;
     }
     notifications.setNotificationHandler({
-      handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }),
+      handleNotification: async (notification) => notificationPresentation(notification.request.content.data, openConversation.current()),
     });
     const handle = (response: NotificationResponseLike | null) => {
       const target = notificationTarget(response?.notification.request.content.data);

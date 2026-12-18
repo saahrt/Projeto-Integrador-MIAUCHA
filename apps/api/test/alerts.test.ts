@@ -93,14 +93,20 @@ describe("PUT /me/location (AL-06)", () => {
 
     // Só as ocorrências e o "minha localização" do chat têm colunas geográficas; nada da S5 guarda ponto do usuário.
     // O ponto do chat é enviado pela própria pessoa (CH-05) e gravado já deslocado (`publicPoint`): ver chat.test.ts.
+    // O diretório guarda o endereço de estabelecimentos (público), nunca a posição de quem busca: ver services.test.ts.
     const { rows: geoColumns } = await ctx.pool.query<{ table_name: string; column_name: string }>(
       `select table_name, column_name from information_schema.columns
         where table_schema = 'public' and udt_name in ('geography', 'geometry') order by 1, 2`,
     );
+    // A denúncia de maus-tratos guarda o local do fato (marcado pela pessoa), nunca exposto pela API: ver abuse-reports.test.ts.
     expect(geoColumns).toEqual([
+      { table_name: "abuse_reports", column_name: "location" },
       { table_name: "chat_messages", column_name: "location" },
       { table_name: "occurrences", column_name: "location" },
       { table_name: "occurrences", column_name: "public_location" },
+      // Local público escolhido pela organização para a publicação (abrigo, feira): ver organizations.test.ts.
+      { table_name: "ong_posts", column_name: "location" },
+      { table_name: "pet_services", column_name: "location" },
     ]);
     // Nem número que pareça coordenada nas tabelas dos alertas.
     const { rows: numeric } = await ctx.pool.query(
