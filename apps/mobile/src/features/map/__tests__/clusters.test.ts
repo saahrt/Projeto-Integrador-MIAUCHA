@@ -9,6 +9,7 @@ function occurrence(id: string, lat: number, lng: number): PublicOccurrence {
     id,
     type: "lost",
     species: "dog",
+    sex: "unknown",
     petName: id,
     breed: null,
     color: null,

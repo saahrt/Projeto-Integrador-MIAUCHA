@@ -371,6 +371,22 @@ describe("bloquear e denunciar (CH-08)", () => {
     expect(rows).toEqual([{ reporter_id: author.user.id, reported_id: other.user.id, reason: "scam", details: "Pediu dinheiro", status: "pending" }]);
   });
 
+  it("apagar a ocorrência não apaga a denúncia: quem foi denunciado não elimina o registro", async () => {
+    const { author, other, conversation } = await conversationPair(ctx);
+    await other.report(conversation.id, { reason: "scam", details: "Pediu dinheiro" }).expect(204);
+    const { rows: before } = await ctx.pool.query("select id from chat_reports where conversation_id = $1", [conversation.id]);
+
+    await ctx.http.delete(`/occurrences/${conversation.occurrence.id}`).set(author.auth).expect(204);
+
+    const { rows } = await ctx.pool.query(
+      "select conversation_id, reporter_id, reported_id, reason, details, status from chat_reports where id = $1",
+      [before[0].id],
+    );
+    expect(rows).toEqual([
+      { conversation_id: null, reporter_id: other.user.id, reported_id: author.user.id, reason: "scam", details: "Pediu dinheiro", status: "pending" },
+    ]);
+  });
+
   it("motivo inválido → 400", async () => {
     const { author, conversation } = await conversationPair(ctx);
     await author.report(conversation.id, { reason: "nao-gostei" }).expect(400);

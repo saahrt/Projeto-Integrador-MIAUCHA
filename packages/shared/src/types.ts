@@ -1,3 +1,4 @@
+import type { PetSex } from "./sex";
 import type { Species } from "./species";
 import type { OccurrenceType } from "./theme";
 
@@ -13,6 +14,7 @@ export type PublicOccurrence = {
   id: string;
   type: OccurrenceType;
   species: Species;
+  sex: PetSex;
   petName: string | null;
   breed: string | null;
   color: string | null;
