@@ -43,6 +43,32 @@ Depois reinicie o Expo com `npx expo start --tunnel ngrok --clear` (a variável 
 - **750 horas por mês** por conta: dá para um serviço ligado o mês todo. Se acabar, o serviço fica suspenso até o mês seguinte.
 - O disco é apagado a cada reinício. A API não guarda nada em disco (banco e fotos estão no Supabase).
 
+## Diretório de serviços pet (dados do OpenStreetMap)
+
+Depois do deploy que cria a tabela `pet_services` (migração 013), importe os estabelecimentos da região, em `apps/api`:
+
+```bash
+pnpm services:import -- -22.5446 -44.1714 40   # Barra Mansa e ~40 km em volta
+```
+
+O script tenta de novo quando o Overpass está lotado e pode rodar outras vezes: atualiza pelo id do OSM, sem duplicar. Os usuários completam o diretório pelo app ("Indicar um estabelecimento").
+
+## Segurança do Supabase (já configurado; não desfaça)
+
+O app nunca fala direto com o Supabase: tudo passa pela API, que conecta no Postgres como `postgres` (o RLS não se aplica a ela) e manda as fotos pelo endpoint S3 do Storage. Por isso o banco fica fechado para quem tem só as chaves do projeto:
+
+- **API de Dados desligada** (Integrações → API de dados → "Habilitar API de Dados" desligado). Ela expunha o schema `public` pelo `/rest/v1/` para quem tivesse a chave pública. A `spatial_ref_sys` (tabela do PostGIS, do `supabase_admin`) não aceita RLS nem revogar permissões pelo nosso usuário, e os papéis `anon`/`authenticated` podiam apagá-la, o que quebraria o mapa e as buscas. Não religue: o app e a API não usam a API de Dados.
+- **RLS em todas as tabelas, sem nenhuma policy** (deny-all). Toda migração que cria tabela liga o RLS (`row-level-security.test.ts` confere). Não crie policies para "resolver" avisos: elas abririam acesso que hoje não existe.
+
+Avisos esperados no **Advisors → Security Advisor** (estado conferido em 02/12/2026: 0 erros):
+
+| Aviso | Por que fica |
+| --- | --- |
+| Warning: *Extension in Public* (`postgis`) | O PostGIS não pode mudar de schema depois de instalado (seria preciso recriar as colunas de localização). Com a API de Dados desligada, ninguém de fora chega ao `public`. |
+| Info: *RLS Enabled No Policy* (uma por tabela) | É o deny-all de propósito, descrito acima. |
+
+Qualquer **erro** novo no Security Advisor (por exemplo *RLS Disabled in Public* numa tabela nossa) precisa de correção.
+
 ## E-mail dos códigos pela API do Gmail (recomendado)
 
 Os códigos saem de uma conta Gmail do projeto para qualquer pessoa, sem domínio próprio. A API usa a **API do Gmail por HTTPS**: o plano grátis do Render bloqueia as portas de SMTP, então SMTP não funcionaria lá. Limite de uma conta Gmail pessoal: cerca de 500 e-mails por dia.

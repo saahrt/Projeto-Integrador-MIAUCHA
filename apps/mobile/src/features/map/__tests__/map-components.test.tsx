@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen, within } from "@testing-library/react-native";
 import { colors, type PublicOccurrence } from "@miaucha/shared";
 import { DEFAULT_MAP_FILTERS } from "../filters";
 import { MapFiltersSheet } from "../MapFiltersSheet";
@@ -83,6 +83,22 @@ describe("OccurrenceCard (MP-04)", () => {
     for (const id of ["occurrence-card-subtitle", "occurrence-card-address"]) {
       expect(screen.getByTestId(id).props.numberOfLines).toBe(1);
     }
+  });
+
+  it("responsivo: os botões ficam numa linha própria com a largura do cartão e descem um sob o outro se não couberem", async () => {
+    await setup();
+    // Fora da coluna de texto ao lado da foto (lá eles ficavam espremidos e o texto quebrava).
+    expect(within(screen.getByTestId("occurrence-card-info")).queryByRole("button", { name: "Ver detalhes" })).toBeNull();
+    const actions = screen.getByTestId("occurrence-card-actions");
+    expect(actions).toHaveStyle({ flexDirection: "row", flexWrap: "wrap" });
+    expect(within(actions).getByRole("button", { name: "Ver detalhes" })).toBeOnTheScreen();
+    expect(within(actions).getByRole("button", { name: "Como chegar" })).toBeOnTheScreen();
+    // Cada botão cresce para dividir a linha, mas tem uma largura mínima: abaixo dela, quebra para a linha de baixo.
+    for (const id of ["occurrence-card-action-details", "occurrence-card-action-directions"]) {
+      expect(screen.getByTestId(id)).toHaveStyle({ flexGrow: 1, flexBasis: 140 });
+    }
+    // Botão principal do app (azul), não um fundo próprio.
+    expect(screen.getByRole("button", { name: "Ver detalhes" })).toHaveStyle({ backgroundColor: colors.accent });
   });
 
   it("'Ver detalhes' abre a ocorrência; 'Como chegar' usa o ponto público (MP-06); X fecha", async () => {

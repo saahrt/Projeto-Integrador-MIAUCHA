@@ -1,4 +1,5 @@
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Text, View } from "react-native";
+import { PressableBox } from "./PressableBox";
 import type { ReactNode } from "react";
 import { ArrowRight } from "lucide-react-native";
 import { buttonColors, colors, type ButtonVariant } from "@miaucha/shared";
@@ -29,7 +30,7 @@ export function PrimaryButton({ title, onPress, variant = "brand", size = "md", 
   const small = size === "sm";
   return (
     <View className={className}>
-      <Pressable
+      <PressableBox
         accessibilityRole="button"
         accessibilityLabel={title}
         accessibilityState={{ disabled: inactive, busy: !!loading }}
@@ -64,7 +65,7 @@ export function PrimaryButton({ title, onPress, variant = "brand", size = "md", 
             ) : null}
           </View>
         )}
-      </Pressable>
+      </PressableBox>
     </View>
   );
 }
