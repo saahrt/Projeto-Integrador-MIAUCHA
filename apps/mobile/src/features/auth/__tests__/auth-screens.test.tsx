@@ -109,6 +109,9 @@ describe("LoginForm (NF-02)", () => {
 });
 
 describe("VerifyEmailForm", () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
   it("mostra o e-mail e só libera com 6 dígitos", async () => {
     const onSubmit = jest.fn();
     await render(<VerifyEmailForm email="ana@exemplo.com" onSubmit={onSubmit} onResend={jest.fn()} />);
@@ -123,6 +126,30 @@ describe("VerifyEmailForm", () => {
     expect(onSubmit).toHaveBeenCalledWith("123456");
   });
 
+  it("reenvio que falhou: sem aviso de sucesso e o link continua liberado para tentar de novo", async () => {
+    const onResend = jest.fn(async () => false);
+    await render(<VerifyEmailForm email="ana@exemplo.com" onSubmit={jest.fn()} onResend={onResend} />);
+    await fireEvent.press(await screen.findByText(/Reenviar código/));
+    await act(async () => {
+      jest.advanceTimersByTime(61_000);
+    });
+    await fireEvent.press(screen.getByText("Reenviar código"));
+    expect(onResend).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(/Enviamos um novo código/)).toBeNull();
+    expect(screen.getByText("Reenviar código")).toBeOnTheScreen();
+  });
+
+  it("reenvio que deu certo: avisa e começa a contagem de 60 s", async () => {
+    const onResend = jest.fn(async () => true);
+    await render(<VerifyEmailForm email="ana@exemplo.com" onSubmit={jest.fn()} onResend={onResend} />);
+    await act(async () => {
+      jest.advanceTimersByTime(61_000);
+    });
+    await fireEvent.press(screen.getByText("Reenviar código"));
+    expect(onResend).toHaveBeenCalledTimes(1);
+    expect(screen.getByText(/Enviamos um novo código/)).toBeOnTheScreen();
+    expect(screen.getByText(/Reenviar código em \d+ s/)).toBeOnTheScreen();
+  });
 });
 
 describe("ConsentForm (NF-01)", () => {

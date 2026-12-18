@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
-import { Bell, ChevronRight, Heart, HelpCircle, LogOut, MapPin, ShieldCheck } from "lucide-react-native";
+import { Bell, ChevronRight, Heart, HelpCircle, LogOut, MapPin, ShieldCheck, Trash2 } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, elevation, speciesLabel, formatTimeAgo, withAlpha, type MyPet, type PublicOccurrence } from "@miaucha/shared";
-import { Card, SpeciesIcon, StatusBadge } from "@/components";
+import { Card, SpeciesIcon, StatusBadge, StatusBarScrim } from "@/components";
 import { MyPetsCard } from "@/features/pets/MyPetsCard";
 import type { MyProfile } from "./profileClient";
 import { centered, READING_MAX_WIDTH } from "@/lib/layout";
@@ -24,6 +24,10 @@ type Props = {
   onOpenPrivacy: () => void;
   onOpenHelp: () => void;
   onLogout: () => void;
+  /** NF-01: quem chama confirma antes de excluir. */
+  onDeleteAccount: () => void;
+  deletingAccount?: boolean;
+  accountError?: string;
 };
 
 
@@ -36,32 +40,36 @@ export function ProfileView(p: Props) {
   ];
 
   return (
+    <View className="flex-1 bg-background">
+    <StatusBarScrim />
     <ScrollView className="flex-1 bg-background" contentContainerStyle={{ paddingBottom: 24 }}>
-      <View className="items-center gap-3 border-b border-border bg-white px-5 pb-6" style={{ paddingTop: insets.top + 24 }}>
-        <View className="h-24 w-24 items-center justify-center rounded-full bg-brand-soft">
-          <Text className="font-ui-extrabold text-4xl text-brand-deep">{p.name.charAt(0).toUpperCase()}</Text>
+      <View testID="profile-header" className="items-center gap-3 px-5 pb-8" style={{ paddingTop: insets.top + 24, backgroundColor: colors.brand }}>
+        <View className="h-24 w-24 items-center justify-center rounded-3xl" style={{ backgroundColor: withAlpha(colors.white, 0.2) }}>
+          <Text className="font-ui-extrabold text-4xl" style={{ color: colors.white }}>
+            {p.name.charAt(0).toUpperCase()}
+          </Text>
         </View>
         <View className="items-center">
-          <Text accessibilityRole="header" className="font-ui-extrabold text-2xl tracking-tight text-foreground">
+          <Text accessibilityRole="header" className="font-ui-extrabold text-2xl" style={{ color: colors.white }}>
             {p.name}
           </Text>
           {p.profile ? (
-            <View className="mt-1.5 flex-row items-center gap-1.5 rounded-full bg-muted px-3 py-1">
-              <Text className="font-sans text-xs text-muted-foreground">Nome público</Text>
-              <Text className="font-ui-bold text-sm text-foreground">{p.profile.pseudonym}</Text>
+            <View className="mt-1.5 flex-row items-center gap-1.5 rounded-full px-3 py-1" style={{ backgroundColor: withAlpha(colors.white, 0.2) }}>
+              <Text className="font-sans text-xs text-white/80">Nome público</Text>
+              <Text className="font-ui-bold text-sm text-white">{p.profile.pseudonym}</Text>
             </View>
           ) : null}
         </View>
-        <View className="mt-1 flex-row gap-3">
+        <View className="mt-1 flex-row gap-8">
           {stats.map((s) => (
             <View
               key={s.label}
-              className="min-w-[104px] items-center rounded-2xl border border-border bg-background px-4 py-2.5"
+              className="items-center"
               accessible
               accessibilityLabel={s.value === undefined ? s.label : `${s.value} ${s.value === 1 ? s.one : s.many}`}
             >
-              <Text className="font-ui-extrabold text-2xl text-foreground">{s.value ?? "–"}</Text>
-              <Text className="font-ui-semibold text-xs text-muted-foreground">{s.label}</Text>
+              <Text className="font-ui-extrabold text-2xl text-white">{s.value ?? "–"}</Text>
+              <Text className="font-ui-semibold text-xs text-white/80">{s.label}</Text>
             </View>
           ))}
         </View>
@@ -75,7 +83,7 @@ export function ProfileView(p: Props) {
             Minhas ocorrências
           </Text>
           {p.occurrencesError ? (
-            <Text className="font-ui-semibold text-sm text-lost">{p.occurrencesError}</Text>
+            <Text className="font-ui-semibold text-sm text-lost-deep">{p.occurrencesError}</Text>
           ) : p.occurrences === null ? (
             <Text className="font-sans text-sm text-muted-foreground">Carregando ocorrências...</Text>
           ) : p.occurrences.length === 0 ? (
@@ -119,8 +127,21 @@ export function ProfileView(p: Props) {
           <SettingsItem icon={<MapPin size={18} color={colors.brand} />} tint={colors.brandSoft} label="Localização" onPress={p.onOpenAlertPreferences} />
           <SettingsItem icon={<ShieldCheck size={18} color={colors.foreground} />} tint={colors.muted} label="Política de privacidade" onPress={p.onOpenPrivacy} />
           <SettingsItem icon={<HelpCircle size={18} color={colors.brand} />} tint={colors.brandSoft} label="Ajuda" onPress={p.onOpenHelp} />
-          <SettingsItem icon={<LogOut size={18} color={colors.lost} />} tint={withAlpha(colors.lost, 0.1)} label="Sair da conta" onPress={p.onLogout} last />
+          <SettingsItem icon={<LogOut size={18} color={colors.lost} />} tint={withAlpha(colors.lost, 0.1)} label="Sair da conta" onPress={p.onLogout} />
+          <SettingsItem
+            icon={<Trash2 size={18} color={colors.lost} />}
+            tint={withAlpha(colors.lost, 0.1)}
+            label={p.deletingAccount ? "Excluindo conta..." : "Excluir conta"}
+            onPress={p.onDeleteAccount}
+            disabled={p.deletingAccount}
+            last
+          />
         </View>
+        {p.accountError ? (
+          <Text accessibilityRole="alert" className="text-center font-ui-semibold text-sm text-lost-deep">
+            {p.accountError}
+          </Text>
+        ) : null}
 
         <View className="flex-row items-center justify-center gap-1.5 py-2">
           <Text className="font-sans text-xs text-muted-foreground">Miaucha v1.0.0 · Feito com</Text>
@@ -129,14 +150,17 @@ export function ProfileView(p: Props) {
         </View>
       </View>
     </ScrollView>
+    </View>
   );
 }
 
-function SettingsItem({ icon, tint, label, onPress, last }: { icon: ReactNode; tint: string; label: string; onPress: () => void; last?: boolean }) {
+function SettingsItem({ icon, tint, label, onPress, disabled, last }: { icon: ReactNode; tint: string; label: string; onPress: () => void; disabled?: boolean; last?: boolean }) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityState={{ disabled: !!disabled }}
+      disabled={disabled}
       onPress={onPress}
       className={last ? "flex-row items-center gap-3 px-4 active:bg-muted" : "flex-row items-center gap-3 border-b border-border px-4 active:bg-muted"}
       style={{ minHeight: 60 }}

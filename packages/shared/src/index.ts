@@ -9,3 +9,5 @@ export * from "./chat";
 export * from "./geohash";
 export * from "./alerts";
 export * from "./species";
+export * from "./services";
+export * from "./abuse";

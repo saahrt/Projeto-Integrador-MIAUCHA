@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
-import { ChevronRight, CloudOff, Map as MapIcon, Plus, Radar, SearchX } from "lucide-react-native";
-import { SEARCH_RADIUS_OPTIONS_KM, colors, elevation, withAlpha, type PublicOccurrence } from "@miaucha/shared";
-import { EmptyState, FilterChips, PetCard, Skeleton, TabHeader } from "@/components";
+import { RefreshControl, ScrollView, Text, View } from "react-native";
+import { ChevronRight, CloudOff, Map as MapIcon, Plus, Radar, SearchX, Store, ShieldAlert } from "lucide-react-native";
+import { SEARCH_RADIUS_OPTIONS_KM, colors, elevation, type PublicOccurrence } from "@miaucha/shared";
+import { EmptyState, FilterChips, PetCard, Skeleton, StatusBarScrim, TabHeader, PressableBox } from "@/components";
 import type { GetLocation, LocationResult } from "@/features/location/currentLocation";
 import { LocationProblem } from "@/features/location/LocationProblem";
 import type { OccurrencesClient } from "./occurrencesClient";
@@ -25,6 +25,10 @@ type Props = {
   onRegister: () => void;
   onOpenSettings: () => void;
   onOpenMap?: () => void;
+  /** Diretório de serviços pet (veterinárias, pet shops, abrigos, rações). */
+  onOpenServices?: () => void;
+  /** Denúncia de maus-tratos (canais oficiais e registro no Miaucha). */
+  onReportAbuse?: () => void;
   /** Mude o valor para recarregar sem mostrar "carregando" (ex.: ao voltar para a aba). */
   refreshSignal?: number;
   now?: Date;
@@ -38,7 +42,7 @@ export function lostNearbyLabel(count: number): string {
 }
 
 /** Aba Início: pets perdidos, avistados e encontrados no raio escolhido (5 km de início, até 30 km). */
-export function HomeScreen({ userName, getLocation, client, onOpen, onRegister, onOpenSettings, onOpenMap, refreshSignal, now }: Props) {
+export function HomeScreen({ userName, getLocation, client, onOpen, onRegister, onOpenSettings, onOpenMap, onOpenServices, onReportAbuse, refreshSignal, now }: Props) {
   const [state, setState] = useState<State>({ status: "loading" });
   const [refreshing, setRefreshing] = useState(false);
   const [radiusKm, setRadiusKm] = useState(HOME_RADIUS_KM);
@@ -93,6 +97,46 @@ export function HomeScreen({ userName, getLocation, client, onOpen, onRegister, 
         </TabHeader>
 
         <View className="gap-5 px-5 pt-5" style={centered(PAGE_MAX_WIDTH)}>
+          {onOpenServices ? (
+            <PressableBox
+              accessibilityRole="button"
+              accessibilityLabel="Serviços pet perto de você"
+              onPress={onOpenServices}
+              style={({ pressed }) => [
+                { minHeight: 64, flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 20, borderWidth: 1, borderColor: colors.border, padding: 14, backgroundColor: pressed ? colors.muted : colors.white },
+                elevation.card,
+              ]}
+            >
+              <View className="h-11 w-11 items-center justify-center rounded-2xl bg-brand-soft">
+                <Store size={22} color={colors.brand} />
+              </View>
+              <View className="flex-1">
+                <Text className="font-ui-extrabold text-base text-foreground">Serviços pet perto de você</Text>
+                <Text className="font-sans text-xs text-muted-foreground">Veterinárias, pet shops, abrigos e rações</Text>
+              </View>
+              <ChevronRight size={18} color={colors.mutedForeground} />
+            </PressableBox>
+          ) : null}
+          {onReportAbuse ? (
+            <PressableBox
+              accessibilityRole="button"
+              accessibilityLabel="Denunciar maus-tratos"
+              onPress={onReportAbuse}
+              style={({ pressed }) => [
+                { minHeight: 64, flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 20, borderWidth: 1, borderColor: colors.border, padding: 14, backgroundColor: pressed ? colors.muted : colors.white },
+                elevation.card,
+              ]}
+            >
+              <View className="h-11 w-11 items-center justify-center rounded-2xl" style={{ backgroundColor: colors.lostSoft }}>
+                <ShieldAlert size={22} color={colors.lostDeep} />
+              </View>
+              <View className="flex-1">
+                <Text className="font-ui-extrabold text-base text-foreground">Denunciar maus-tratos</Text>
+                <Text className="font-sans text-xs text-muted-foreground">Canais oficiais e registro no Miaucha</Text>
+              </View>
+              <ChevronRight size={18} color={colors.mutedForeground} />
+            </PressableBox>
+          ) : null}
           {state.status === "loading" ? (
             <View accessible accessibilityLabel="Procurando pets perto de você..." className="gap-4">
               <Text className="font-ui-semibold text-sm text-muted-foreground">Procurando pets perto de você...</Text>
@@ -126,9 +170,10 @@ export function HomeScreen({ userName, getLocation, client, onOpen, onRegister, 
           )}
         </View>
       </ScrollView>
+      <StatusBarScrim />
 
       {/* A ação da tela: a única peça sólida na cor da marca que fica sempre à vista. */}
-      <Pressable
+      <PressableBox
         accessibilityRole="button"
         accessibilityLabel="Registrar ocorrência"
         onPress={onRegister}
@@ -150,7 +195,7 @@ export function HomeScreen({ userName, getLocation, client, onOpen, onRegister, 
       >
         <Plus size={20} color={colors.white} strokeWidth={2.6} />
         <Text className="font-ui-bold text-base text-white">Registrar ocorrência</Text>
-      </Pressable>
+      </PressableBox>
     </View>
   );
 }
@@ -176,7 +221,7 @@ function NearbyList({
   const gridWidth = Math.min(contentWidth, PAGE_MAX_WIDTH) - 40;
   const cardWidth = Math.floor((gridWidth - GRID_GAP * (petColumns - 1)) / petColumns);
   const openMap = onOpenMap ? (
-    <Pressable
+    <PressableBox
       accessibilityRole="button"
       accessibilityLabel="Ver no mapa"
       onPress={onOpenMap}
@@ -188,25 +233,25 @@ function NearbyList({
         gap: 6,
         borderRadius: 12,
         paddingHorizontal: 14,
-        backgroundColor: pressed || hovered ? colors.brandSoft : colors.white,
+        backgroundColor: pressed || hovered ? colors.brandTint : colors.white,
       })}
     >
       <MapIcon size={16} color={colors.brand} />
-      <Text className="font-ui-bold text-sm text-brand">Ver no mapa</Text>
+      <Text className="font-ui-bold text-sm text-brand-deep">Ver no mapa</Text>
       <ChevronRight size={16} color={colors.brand} />
-    </Pressable>
+    </PressableBox>
   ) : null;
   return (
     <>
-      {/* O destaque da tela: o único bloco na cor da marca. */}
-      <View className="rounded-[20px] bg-brand p-5" style={wide ? { flexDirection: "row", alignItems: "center", gap: 16 } : { gap: 16 }}>
+      {/* Resumo logo abaixo da faixa laranja: fundo claro da marca, para não repetir o laranja forte. */}
+      <View className="rounded-[20px] border border-brand-tint bg-brand-soft p-5" style={wide ? { flexDirection: "row", alignItems: "center", gap: 16 } : { gap: 16 }}>
         <View className="flex-1 flex-row items-center gap-3.5">
-          <View className="h-12 w-12 items-center justify-center rounded-2xl" style={{ backgroundColor: withAlpha(colors.white, 0.16) }}>
-            <Radar size={24} color={colors.white} />
+          <View className="h-12 w-12 items-center justify-center rounded-2xl bg-white">
+            <Radar size={24} color={colors.brand} />
           </View>
           <View className="flex-1">
-            <Text className="font-ui-extrabold text-lg tracking-tight text-white">{lostNearbyLabel(lost)}</Text>
-            <Text className="mt-0.5 font-ui-medium text-sm text-white">Raio de {radiusKm} km</Text>
+            <Text className="font-ui-extrabold text-lg tracking-tight text-foreground">{lostNearbyLabel(lost)}</Text>
+            <Text className="mt-0.5 font-ui-medium text-sm text-brand-deep">Raio de {radiusKm} km</Text>
           </View>
         </View>
         {openMap}
