@@ -57,6 +57,10 @@ export function createHttpAuthClient({ baseUrl, storage, fetch, google = googleU
       if (latest) await storage.save({ ...latest, user: { ...latest.user, hasConsent: true } });
     },
     onSessionExpired: (listener) => api.onExpired(listener),
+    async deleteAccount() {
+      await api.authed("DELETE", "/me");
+      await storage.clear();
+    },
     async logout() {
       const saved = await storage.load();
       if (saved) await api.request("POST", "/auth/logout", { refreshToken: saved.refreshToken }).catch(() => undefined);

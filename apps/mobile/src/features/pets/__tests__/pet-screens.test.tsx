@@ -5,6 +5,12 @@ import { PetDetails } from "../PetDetails";
 import { PetForm } from "../PetForm";
 import type { PickedPhoto } from "../photos";
 
+// A barra de status vira um Text com o estilo pedido, para o teste ler qual a tela escolheu.
+jest.mock("expo-status-bar", () => {
+  const { Text } = jest.requireActual<typeof import("react-native")>("react-native");
+  return { StatusBar: ({ style }: { style: string }) => <Text testID="status-bar">{style}</Text> };
+});
+
 describe("PetForm", () => {
   async function setup(picks: PickedPhoto[][] = []) {
     const onSubmit = jest.fn();
@@ -142,6 +148,13 @@ describe("MyPetsCard", () => {
 });
 
 describe("PetDetails", () => {
+  it("barra de status: ícones claros sobre a foto, escuros sem foto (fundo claro)", async () => {
+    await render(<PetDetails pet={{ id: "1", name: "Thor", species: "dog", breed: null, color: null, approxAge: null, photos: [{ id: "f", url: "https://x/f.jpg" }] }} onBack={jest.fn()} />);
+    expect(screen.getByTestId("status-bar").props.children).toBe("light");
+    await render(<PetDetails pet={{ id: "1", name: "Thor", species: "dog", breed: null, color: null, approxAge: null, photos: [] }} onBack={jest.fn()} />);
+    expect(screen.getByTestId("status-bar").props.children).toBe("dark");
+  });
+
   const thor: MyPet = {
     id: "1",
     name: "Thor",

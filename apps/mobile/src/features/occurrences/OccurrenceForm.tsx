@@ -242,7 +242,7 @@ export function OccurrenceForm({
               );
             })}
           </View>
-          {errors.type ? <Text className="mt-1 font-ui-semibold text-xs text-lost">{errors.type}</Text> : null}
+          {errors.type ? <Text className="mt-1 font-ui-semibold text-xs text-lost-deep">{errors.type}</Text> : null}
         </Card>
       )}
 
@@ -345,7 +345,7 @@ export function OccurrenceForm({
             {addressPoint ? (
               <Text className="font-ui-semibold text-xs text-foreground">{MESSAGES.found}</Text>
             ) : geocodeError ? (
-              <Text className="font-ui-semibold text-xs text-lost">{geocodeError}</Text>
+              <Text className="font-ui-semibold text-xs text-lost-deep">{geocodeError}</Text>
             ) : null}
           </>
         ) : locationMode === "keep" ? (
@@ -370,7 +370,7 @@ export function OccurrenceForm({
         ) : basePoint ? (
           <PinPicker value={pin ?? basePoint} onChange={setPin} />
         ) : null}
-        {errors.location ? <Text className="font-ui-semibold text-xs text-lost">{errors.location}</Text> : null}
+        {errors.location ? <Text className="font-ui-semibold text-xs text-lost-deep">{errors.location}</Text> : null}
         {locationMode !== "address" ? (
           <TextField
             label="Endereço aproximado"
@@ -396,7 +396,7 @@ export function OccurrenceForm({
         />
       </Card>
 
-      {serverError ? <Text className="text-center font-ui-semibold text-sm text-lost">{serverError}</Text> : null}
+      {serverError ? <Text className="text-center font-ui-semibold text-sm text-lost-deep">{serverError}</Text> : null}
       {editing ? (
         <PrimaryButton title="Salvar alterações" onPress={submit} loading={loading} />
       ) : (

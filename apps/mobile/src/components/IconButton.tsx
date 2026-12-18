@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Pressable } from "react-native";
+import { PressableBox } from "./PressableBox";
 import { colors, withAlpha } from "@miaucha/shared";
 
 type Tone = "muted" | "white" | "overlay" | "brand";
@@ -25,7 +25,7 @@ type Props = {
 export function IconButton({ label, icon, onPress, tone = "muted", disabled = false, testID }: Props) {
   const t = TONES[tone];
   return (
-    <Pressable
+    <PressableBox
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label}
@@ -44,6 +44,6 @@ export function IconButton({ label, icon, onPress, tone = "muted", disabled = fa
       })}
     >
       {icon}
-    </Pressable>
+    </PressableBox>
   );
 }
