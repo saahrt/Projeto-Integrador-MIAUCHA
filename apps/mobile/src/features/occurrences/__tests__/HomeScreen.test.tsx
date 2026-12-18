@@ -10,6 +10,7 @@ const occ = (id: string, data: Partial<PublicOccurrence> = {}): PublicOccurrence
   id,
   type: "lost",
   species: "dog",
+  sex: "unknown",
   petName: `Pet ${id}`,
   breed: null,
   color: null,
@@ -36,6 +37,36 @@ function setup({
 }
 
 describe("HomeScreen (aba Início)", () => {
+  it("ao rolar, o conteúdo não passa por cima da hora e da bateria (faixa fixa na barra de status)", async () => {
+    const { props } = setup();
+    await render(<HomeScreen {...props} />);
+    expect(screen.getByTestId("status-bar-scrim")).toBeOnTheScreen();
+  });
+
+  it("atalho para denunciar maus-tratos", async () => {
+    const { props } = setup();
+    const onReportAbuse = jest.fn();
+    await render(<HomeScreen {...props} onReportAbuse={onReportAbuse} />);
+    await fireEvent.press(await screen.findByRole("button", { name: "Denunciar maus-tratos" }));
+    expect(onReportAbuse).toHaveBeenCalled();
+  });
+
+  it("atalho para o mural das ONGs", async () => {
+    const { props } = setup();
+    const onOpenOngs = jest.fn();
+    await render(<HomeScreen {...props} onOpenOngs={onOpenOngs} />);
+    await fireEvent.press(await screen.findByRole("button", { name: "ONGs e adoção" }));
+    expect(onOpenOngs).toHaveBeenCalled();
+  });
+
+  it("atalho para o diretório de serviços pet", async () => {
+    const { props } = setup();
+    const onOpenServices = jest.fn();
+    await render(<HomeScreen {...props} onOpenServices={onOpenServices} />);
+    await fireEvent.press(await screen.findByRole("button", { name: "Serviços pet perto de você" }));
+    expect(onOpenServices).toHaveBeenCalled();
+  });
+
   it("busca num raio de 5 km a partir da localização e lista os pets próximos", async () => {
     const { props, client } = setup();
     await render(<HomeScreen {...props} />);

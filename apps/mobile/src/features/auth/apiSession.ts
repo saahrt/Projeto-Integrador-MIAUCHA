@@ -4,14 +4,21 @@ import type { SessionStorage, StoredSession } from "./sessionStorage";
 /** Subconjunto do `fetch` usado aqui; injetável nos testes. */
 export type FetchLike = (
   url: string,
-  init: { method: string; headers: Record<string, string>; body?: string },
+  init: { method: string; headers: Record<string, string>; body?: string; signal?: AbortSignal },
 ) => Promise<{ ok: boolean; status: number; json(): Promise<unknown> }>;
 
 export const API_MESSAGES = {
   network: "Não foi possível falar com o servidor. Verifique sua conexão.",
   generic: "Algo deu errado. Tente de novo.",
   expired: "Sua sessão expirou. Entre de novo.",
+  timeout: "O servidor demorou para responder. Confira a internet e tente de novo em instantes.",
 };
+
+/**
+ * Tempo máximo de uma chamada. Sem ele, com a internet caindo, a tela ficava em "Carregando" para sempre.
+ * Não menos que isso: o servidor gratuito (Render) pode levar perto disso para acordar.
+ */
+export const REQUEST_TIMEOUT_MS = 30_000;
 
 /** Erro com o status HTTP (0 = sem rede) e a mensagem que a tela pode mostrar. */
 export class ApiError extends Error {
@@ -55,10 +62,23 @@ export function createApiSession({ baseUrl, storage, fetch = globalThis.fetch }:
     if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
 
     let response: Awaited<ReturnType<FetchLike>>;
+    const controller = new AbortController();
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, REQUEST_TIMEOUT_MS);
     try {
-      response = await fetch(`${root}${path}`, { method, headers, body: method === "GET" ? undefined : JSON.stringify(body ?? {}) });
+      response = await fetch(`${root}${path}`, {
+        method,
+        headers,
+        body: method === "GET" ? undefined : JSON.stringify(body ?? {}),
+        signal: controller.signal,
+      });
     } catch {
-      throw new ApiError(API_MESSAGES.network, 0);
+      throw new ApiError(timedOut ? API_MESSAGES.timeout : API_MESSAGES.network, 0);
+    } finally {
+      clearTimeout(timer);
     }
     const json = await response.json().catch(() => undefined);
     if (!response.ok) throw new ApiError(messageFrom(json) ?? API_MESSAGES.generic, response.status);

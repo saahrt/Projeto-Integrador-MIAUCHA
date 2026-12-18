@@ -1,4 +1,4 @@
-import { notificationTarget, pushAvailability, pushStatusMessage, registerForPush, type NotificationsApi, type PushEnvironment } from "../push";
+import { notificationPresentation, notificationTarget, pushAvailability, pushStatusMessage, registerForPush, type NotificationsApi, type PushEnvironment } from "../push";
 
 const devBuild: PushEnvironment = { os: "android", isExpoGo: false, projectId: "proj-123" };
 
@@ -125,6 +125,18 @@ describe("pushStatusMessage", () => {
   });
 });
 
+describe("pushStatusMessage sem internet", () => {
+  it.each([
+    'Error encountered while fetching Expo token: Error: fetch failed: java.net.UnknownHostException: Unable to resolve host "exp.host": No address associated with hostname.',
+    "TypeError: Network request failed",
+    "java.net.SocketTimeoutException: timeout",
+  ])("erro de rede não aparece cru: %s", (detail) => {
+    const expected = "Sem conexão com a internet: as notificações serão ativadas quando a conexão voltar. Os alertas continuam aparecendo na aba Alertas.";
+    expect(pushStatusMessage({ kind: "error", step: "token", detail })).toBe(expected);
+    expect(pushStatusMessage({ kind: "error", step: "register", detail })).toBe(expected);
+  });
+});
+
 describe("notificationTarget (AL-08)", () => {
   it("tira o id da ocorrência (e do alerta) do data do push", () => {
     expect(notificationTarget({ occurrenceId: "o1", alertId: "a1" })).toEqual({ occurrenceId: "o1", alertId: "a1" });
@@ -141,5 +153,19 @@ describe("notificationTarget (AL-08)", () => {
     expect(notificationTarget({})).toBeNull();
     expect(notificationTarget({ occurrenceId: 42 })).toBeNull();
     expect(notificationTarget({ occurrenceId: "" })).toBeNull();
+  });
+});
+
+describe("notificationPresentation (notificação com o app aberto)", () => {
+  const shown = { shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false };
+
+  it("mostra alertas e mensagens de outras conversas", () => {
+    expect(notificationPresentation({ occurrenceId: "o1" }, "c1")).toEqual(shown);
+    expect(notificationPresentation({ conversationId: "c2" }, "c1")).toEqual(shown);
+    expect(notificationPresentation({ conversationId: "c2" }, null)).toEqual(shown);
+  });
+
+  it("esconde a mensagem da conversa que já está na tela", () => {
+    expect(notificationPresentation({ conversationId: "c1" }, "c1")).toEqual({ shouldShowBanner: false, shouldShowList: false, shouldPlaySound: false, shouldSetBadge: false });
   });
 });

@@ -1,4 +1,5 @@
 import { act, render, screen } from "@testing-library/react-native";
+import { openConversation } from "@/features/chat/openConversation";
 import { AppState, Text } from "react-native";
 import type { LocationResult } from "@/features/location/currentLocation";
 import { AlertsProvider, useAlerts, type AlertsRuntimeDeps, type NotificationsRuntime } from "../AlertsProvider";
@@ -61,6 +62,25 @@ function PushStatus() {
 afterEach(() => jest.restoreAllMocks());
 
 describe("AlertsProvider", () => {
+  it("com o app aberto, não mostra a notificação da conversa que já está na tela", async () => {
+    const s = setup();
+    await render(
+      <AlertsProvider client={s.client} active deps={s.deps} onOpenOccurrence={s.onOpenOccurrence}>
+        <PushStatus />
+      </AlertsProvider>,
+    );
+    await screen.findByText("Notificações ativas neste aparelho.");
+    const { handleNotification } = (s.notifications.setNotificationHandler as jest.Mock).mock.calls[0][0];
+    const of = (data: unknown) => ({ request: { content: { data } } });
+    openConversation.set("c1");
+    try {
+      expect((await handleNotification(of({ conversationId: "c1" }))).shouldShowBanner).toBe(false);
+      expect((await handleNotification(of({ conversationId: "c2" }))).shouldShowBanner).toBe(true);
+    } finally {
+      openConversation.clear("c1");
+    }
+  });
+
   it("com sessão: envia o geohash da região e registra o push", async () => {
     const s = setup();
     await render(

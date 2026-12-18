@@ -13,6 +13,7 @@ import {
   type LatLng,
   type MyPet,
   type OccurrenceType,
+  type PetSex,
   type Species,
   withAlpha,
 } from "@miaucha/shared";
@@ -24,10 +25,11 @@ import { DEFAULT_REGION } from "@/features/map/region";
 import { LocationProblem } from "@/features/location/LocationProblem";
 import { NEARBY_GEOCODE_KM } from "@/features/location/geocode";
 import { PhotoPickerField } from "@/features/pets/PhotoPickerField";
+import { SexSelector } from "@/features/pets/SexSelector";
 import { SpeciesSelector } from "@/features/pets/SpeciesSelector";
 import type { PickedPhoto } from "@/features/pets/photos";
 
-type Values = { type: OccurrenceType; species: Species; petName: string; breed: string; color: string; approxAddress: string; description: string };
+type Values = { type: OccurrenceType; species: Species; sex: PetSex; petName: string; breed: string; color: string; approxAddress: string; description: string };
 
 export type OccurrenceFormProps = {
   /** null enquanto a localização é buscada. */
@@ -58,7 +60,7 @@ type LocationMode = "keep" | "current" | "address" | "map";
 
 const MESSAGES = {
   searchFirst: "Procure o endereço para marcar o local",
-  tapMap: "Toque no mapa para marcar o local",
+  tapMap: "Escolha o local no mapa",
   notFound: `Não encontramos esse endereço perto de você (até ${NEARBY_GEOCODE_KM} km). Confira rua, número e cidade.`,
   found: "Endereço encontrado. No mapa aparece uma região aproximada (~150 m).",
 };
@@ -95,6 +97,7 @@ export function OccurrenceForm({
   const [values, setValues] = useState<Values>({
     type: "lost",
     species: "dog",
+    sex: "unknown",
     petName: "",
     breed: "",
     color: "",
@@ -142,6 +145,7 @@ export function OccurrenceForm({
     setValues((prev) => ({
       ...prev,
       species: pet?.species ?? prev.species,
+      sex: pet?.sex ?? "unknown",
       petName: pet?.name ?? "",
       breed: pet?.breed ?? "",
       color: pet?.color ?? "",
@@ -174,6 +178,7 @@ export function OccurrenceForm({
     if (editing && onSave) {
       const update: OccurrenceUpdate = {
         species: values.species,
+        sex: values.sex,
         petName: values.petName.trim(),
         breed: values.breed.trim(),
         color: values.color.trim(),
@@ -190,6 +195,7 @@ export function OccurrenceForm({
     const input: OccurrenceInput = {
       type: values.type,
       species: values.species,
+      sex: values.sex,
       petName: values.petName.trim(),
       breed: values.breed.trim(),
       color: values.color.trim(),
@@ -242,7 +248,7 @@ export function OccurrenceForm({
               );
             })}
           </View>
-          {errors.type ? <Text className="mt-1 font-ui-semibold text-xs text-lost">{errors.type}</Text> : null}
+          {errors.type ? <Text className="mt-1 font-ui-semibold text-xs text-lost-deep">{errors.type}</Text> : null}
         </Card>
       )}
 
@@ -285,6 +291,10 @@ export function OccurrenceForm({
       <Card>
         <SectionLabel>Tipo de animal</SectionLabel>
         <SpeciesSelector value={values.species} onChange={(species) => set("species", species)} error={errors.species} />
+        <View className="mt-4">
+          <SectionLabel>Sexo</SectionLabel>
+          <SexSelector value={values.sex} onChange={(sex) => set("sex", sex)} error={errors.sex} />
+        </View>
       </Card>
 
       <Card className="gap-3">
@@ -345,7 +355,7 @@ export function OccurrenceForm({
             {addressPoint ? (
               <Text className="font-ui-semibold text-xs text-foreground">{MESSAGES.found}</Text>
             ) : geocodeError ? (
-              <Text className="font-ui-semibold text-xs text-lost">{geocodeError}</Text>
+              <Text className="font-ui-semibold text-xs text-lost-deep">{geocodeError}</Text>
             ) : null}
           </>
         ) : locationMode === "keep" ? (
@@ -370,7 +380,7 @@ export function OccurrenceForm({
         ) : basePoint ? (
           <PinPicker value={pin ?? basePoint} onChange={setPin} />
         ) : null}
-        {errors.location ? <Text className="font-ui-semibold text-xs text-lost">{errors.location}</Text> : null}
+        {errors.location ? <Text className="font-ui-semibold text-xs text-lost-deep">{errors.location}</Text> : null}
         {locationMode !== "address" ? (
           <TextField
             label="Endereço aproximado"
@@ -396,7 +406,7 @@ export function OccurrenceForm({
         />
       </Card>
 
-      {serverError ? <Text className="text-center font-ui-semibold text-sm text-lost">{serverError}</Text> : null}
+      {serverError ? <Text className="text-center font-ui-semibold text-sm text-lost-deep">{serverError}</Text> : null}
       {editing ? (
         <PrimaryButton title="Salvar alterações" onPress={submit} loading={loading} />
       ) : (
