@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen, within } from "@testing-library/react-native";
 import type { AlertItem } from "@miaucha/shared";
 import { AlertsScreen, filterAlerts } from "../AlertsScreen";
 import type { AlertsClient } from "../alertsClient";
@@ -62,6 +62,17 @@ describe("alerta de avistamento do meu pet", () => {
 });
 
 describe("AlertsScreen (aba Alertas)", () => {
+  it("o selo \"Novo\" fica na linha do nome (não no fim da linha de distância, onde saía do cartão), e essa linha quebra se não couber", async () => {
+    const { props } = setup(async () => [item("1", { sighting: true, distanceMeters: 2_600 }, { petName: "Pretinho" })]);
+    await render(<AlertsScreen {...props} />);
+    await screen.findByText("Pretinho");
+    const header = screen.getByTestId("alert-card-header");
+    expect(within(header).getByText("Novo")).toBeOnTheScreen();
+    expect(within(header).getByText("Pretinho")).toBeOnTheScreen();
+    expect(screen.getByTestId("alert-card-meta")).toHaveStyle({ flexWrap: "wrap" });
+    expect(within(screen.getByTestId("alert-card-meta")).queryByText("Novo")).toBeNull();
+  });
+
   it("lista os alertas com tipo, nome, distância aproximada e tempo", async () => {
     const { props } = setup();
     await render(<AlertsScreen {...props} />);
