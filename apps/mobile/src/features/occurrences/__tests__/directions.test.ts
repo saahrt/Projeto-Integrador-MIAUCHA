@@ -41,6 +41,14 @@ describe("openDirections", () => {
   });
 });
 
+describe("openDirections para um estabelecimento", () => {
+  it("o aviso diz que o destino é o endereço, não uma região aproximada", () => {
+    const alert = jest.fn();
+    openDirections({ lat: 1, lng: 2 }, { platform: "android", alert, openURL: jest.fn(async () => {}) }, { exact: true });
+    expect(alert.mock.calls[0][1]).toBe("Escolha o app de mapas para chegar ao endereço.");
+  });
+});
+
 describe("createDeviceDirections (ligação com o Linking do React Native)", () => {
   it("abre o link escolhido chamando o Linking pelo próprio objeto (o openURL real usa `this`)", async () => {
     const opened: string[] = [];

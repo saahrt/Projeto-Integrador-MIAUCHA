@@ -1,12 +1,16 @@
-import { BadRequestException, Body, Controller, Get, HttpCode, HttpStatus, Inject, Post, UnauthorizedException, UseGuards } from "@nestjs/common";
+import { BadRequestException, Body, Controller, Delete, Get, HttpCode, HttpStatus, Inject, Post, UnauthorizedException, UseGuards } from "@nestjs/common";
 import type { Pool } from "pg";
 import { AccessTokenGuard, CurrentUserId } from "../auth/access-token.guard";
 import { PG_POOL } from "../tokens";
+import { AccountService } from "./account.service";
 
 @Controller("me")
 @UseGuards(AccessTokenGuard)
 export class MeController {
-  constructor(@Inject(PG_POOL) private readonly pool: Pool) {}
+  constructor(
+    @Inject(PG_POOL) private readonly pool: Pool,
+    private readonly account: AccountService,
+  ) {}
 
   /** Perfil do próprio usuário: nome, pseudônimo público e contadores. Sem e-mail. */
   @Get()
@@ -33,5 +37,12 @@ export class MeController {
     }
     const { rowCount } = await this.pool.query("update users set consent_at = now() where id = $1", [userId]);
     if (rowCount === 0) throw new UnauthorizedException();
+  }
+
+  /** NF-01: exclui a conta e tudo o que é dela. Não dá para desfazer. */
+  @Delete()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async remove(@CurrentUserId() userId: string): Promise<void> {
+    await this.account.remove(userId);
   }
 }
