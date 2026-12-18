@@ -2,6 +2,12 @@ import { fireEvent, render, screen } from "@testing-library/react-native";
 import type { PublicOccurrence } from "@miaucha/shared";
 import { OccurrenceDetails } from "../OccurrenceDetails";
 
+// A barra de status vira um Text com o estilo pedido, para o teste ler qual a tela escolheu.
+jest.mock("expo-status-bar", () => {
+  const { Text } = jest.requireActual<typeof import("react-native")>("react-native");
+  return { StatusBar: ({ style }: { style: string }) => <Text testID="status-bar">{style}</Text> };
+});
+
 const now = new Date("2026-11-20T12:00:00Z");
 const thor: PublicOccurrence = {
   id: "o1",
@@ -21,12 +27,19 @@ const thor: PublicOccurrence = {
 };
 
 async function setup(data: Partial<PublicOccurrence> = {}, extra: { resolving?: boolean; chatLoading?: boolean; chatError?: string } = {}) {
-  const handlers = { onBack: jest.fn(), onDirections: jest.fn(), onResolve: jest.fn(), onChat: jest.fn(), onReportSighting: jest.fn(), onEdit: jest.fn() };
+  const handlers = { onBack: jest.fn(), onDirections: jest.fn(), onResolve: jest.fn(), onChat: jest.fn(), onReportSighting: jest.fn(), onEdit: jest.fn(), onShare: jest.fn() };
   await render(<OccurrenceDetails occurrence={{ ...thor, ...data }} now={now} {...handlers} {...extra} />);
   return handlers;
 }
 
 describe("OccurrenceDetails", () => {
+  it("barra de status: ícones claros sobre a foto, escuros sem foto (fundo claro)", async () => {
+    await setup();
+    expect(screen.getByTestId("status-bar").props.children).toBe("light");
+    await setup({ photoUrls: [] });
+    expect(screen.getByTestId("status-bar").props.children).toBe("dark");
+  });
+
   it("mostra fotos, selo do tipo, nome, raça, cor, tempo, pseudônimo, endereço e descrição", async () => {
     await setup();
     expect(screen.getByRole("header", { name: "Thor" })).toBeOnTheScreen();
@@ -47,6 +60,14 @@ describe("OccurrenceDetails", () => {
     expect(screen.getByLabelText("Gato avistado ainda não tem foto")).toBeOnTheScreen();
     expect(screen.getByText("Região aproximada no mapa")).toBeOnTheScreen();
     expect(screen.getAllByText("Não informado")).toHaveLength(2);
+  });
+
+  it("'Compartilhar' divulga a ocorrência aberta; resolvida não tem o botão", async () => {
+    const { onShare } = await setup();
+    await fireEvent.press(screen.getByRole("button", { name: "Compartilhar" }));
+    expect(onShare).toHaveBeenCalledTimes(1);
+    await setup({ status: "resolved" });
+    expect(screen.queryByRole("button", { name: "Compartilhar" })).toBeNull();
   });
 
   it("'Como chegar' usa o ponto público (MP-06)", async () => {

@@ -85,7 +85,7 @@ export function PetForm({ onSubmit, onPickPhotos, loading, serverError, initial,
         ))}
       </Card>
 
-      {serverError ? <Text className="text-center font-ui-semibold text-sm text-lost">{serverError}</Text> : null}
+      {serverError ? <Text className="text-center font-ui-semibold text-sm text-lost-deep">{serverError}</Text> : null}
       <PrimaryButton title={submitLabel} variant="soft" onPress={submit} loading={loading} />
     </View>
   );
