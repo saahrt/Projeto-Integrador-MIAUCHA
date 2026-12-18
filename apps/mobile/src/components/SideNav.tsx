@@ -1,4 +1,5 @@
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { PressableBox } from "./PressableBox";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors } from "@miaucha/shared";
 import { SIDE_NAV_WIDTH } from "@/lib/layout";
@@ -23,7 +24,7 @@ export function SideNav({ active, onNavigate }: { active: TabName; onNavigate: (
           const selected = active === name;
           const tint = selected ? colors.brand : colors.mutedForeground;
           return (
-            <Pressable
+            <PressableBox
               key={name}
               accessibilityRole="tab"
               accessibilityLabel={label}
@@ -41,7 +42,7 @@ export function SideNav({ active, onNavigate }: { active: TabName; onNavigate: (
             >
               <Icon size={22} color={tint} strokeWidth={selected ? 2.4 : 2} />
               <Text className={selected ? "font-ui-extrabold text-base text-foreground" : "font-ui-bold text-base text-muted-foreground"}>{label}</Text>
-            </Pressable>
+            </PressableBox>
           );
         })}
       </View>
